@@ -86,7 +86,6 @@ public sealed class ScreensaverWindow : Window
 
 		protected override void OnRender(DrawingContext drawingContext)
 		{
-			//IL_0081: Unknown result type (might be due to invalid IL or missing references)
 			base.OnRender(drawingContext);
 			double actualWidth = ActualWidth;
 			double actualHeight = ActualHeight;
@@ -132,6 +131,7 @@ public sealed class ScreensaverWindow : Window
 
 	public ScreensaverWindow(string patternId, double opacity, double speed, double density)
 	{
+		Title = "Screensaver";
 		WindowStyle = WindowStyle.None;
 		ResizeMode = ResizeMode.NoResize;
 		ShowInTaskbar = false;

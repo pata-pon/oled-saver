@@ -99,33 +99,17 @@ public sealed class SettingsStore
 	public static void Normalize(AppSettings settings)
 	{
 		settings.SchemaVersion = 1;
-		settings.Theme = (string.IsNullOrWhiteSpace(settings.Theme) ? "default" : settings.Theme);
+		settings.Theme = string.IsNullOrWhiteSpace(settings.Theme) ? "default" : settings.Theme;
 		settings.HdrPolicy = "suspend";
-		AppSettings appSettings = settings;
-		if (appSettings.Hotkeys == null)
-		{
-			HotkeySettings hotkeySettings = (appSettings.Hotkeys = new HotkeySettings());
-		}
-		appSettings = settings;
-		if (appSettings.Osd == null)
-		{
-			OsdSettings osdSettings = (appSettings.Osd = new OsdSettings());
-		}
+		settings.Hotkeys ??= new HotkeySettings();
+		settings.Osd ??= new OsdSettings();
 		settings.Osd.DurationMs = Math.Clamp(settings.Osd.DurationMs, 300, 10000);
 		settings.BlackoutMinutes = Math.Clamp(settings.BlackoutMinutes, 1, 120);
-		appSettings = settings;
-		if (appSettings.IdleDim == null)
-		{
-			IdleDimSettings idleDimSettings = (appSettings.IdleDim = new IdleDimSettings());
-		}
+		settings.IdleDim ??= new IdleDimSettings();
 		settings.IdleDim.IdleMinutes = Math.Clamp(settings.IdleDim.IdleMinutes, 1, 240);
 		settings.IdleDim.ExtraDimPercent = Math.Clamp(settings.IdleDim.ExtraDimPercent, 0, 100);
-		appSettings = settings;
-		if (appSettings.Schedule == null)
-		{
-			ScheduleSettings scheduleSettings = (appSettings.Schedule = new ScheduleSettings());
-		}
-		settings.Schedule.Mode = (string.Equals(settings.Schedule.Mode, "sunset", StringComparison.OrdinalIgnoreCase) ? "sunset" : "fixed");
+		settings.Schedule ??= new ScheduleSettings();
+		settings.Schedule.Mode = string.Equals(settings.Schedule.Mode, "sunset", StringComparison.OrdinalIgnoreCase) ? "sunset" : "fixed";
 		settings.Schedule.StartTime = NormalizeTime(settings.Schedule.StartTime, "23:00");
 		settings.Schedule.EndTime = NormalizeTime(settings.Schedule.EndTime, "07:00");
 		settings.Schedule.TransitionMinutes = Math.Clamp(settings.Schedule.TransitionMinutes, 0, 180);
@@ -133,27 +117,12 @@ public sealed class SettingsStore
 		settings.Schedule.Latitude = Math.Clamp(settings.Schedule.Latitude, -90.0, 90.0);
 		settings.Schedule.Longitude = Math.Clamp(settings.Schedule.Longitude, -180.0, 180.0);
 		settings.Schedule.WarmthK = Math.Clamp(settings.Schedule.WarmthK, 2200, 6500);
-		appSettings = settings;
-		if (appSettings.CaptureAwarePause == null)
-		{
-			CaptureAwarePauseSettings captureAwarePauseSettings = (appSettings.CaptureAwarePause = new CaptureAwarePauseSettings());
-		}
-		appSettings = settings;
-		if (appSettings.AmbientLight == null)
-		{
-			AmbientLightSettings ambientLightSettings = (appSettings.AmbientLight = new AmbientLightSettings());
-		}
+		settings.CaptureAwarePause ??= new CaptureAwarePauseSettings();
+		settings.AmbientLight ??= new AmbientLightSettings();
 		settings.AmbientLight.Sensitivity = Math.Clamp(settings.AmbientLight.Sensitivity, 0.25, 4.0);
 		settings.BreakReminderMinutes = Math.Clamp(settings.BreakReminderMinutes, 5, 180);
-		appSettings = settings;
-		if (appSettings.Screensaver == null)
-		{
-			ScreensaverSettings screensaverSettings = (appSettings.Screensaver = new ScreensaverSettings());
-		}
-		if (settings.Profiles == null)
-		{
-			settings.Profiles = new List<ProcessProfile>();
-		}
+		settings.Screensaver ??= new ScreensaverSettings();
+		settings.Profiles ??= new List<ProcessProfile>();
 		settings.Profiles = (from @group in settings.Profiles.Where((ProcessProfile profile) => !string.IsNullOrWhiteSpace(profile.ProcessName)).GroupBy((ProcessProfile profile) => profile.ProcessName.Trim(), StringComparer.OrdinalIgnoreCase)
 			select @group.First()).ToList();
 		foreach (ProcessProfile profile in settings.Profiles)
@@ -161,31 +130,13 @@ public sealed class SettingsStore
 			profile.ProcessName = profile.ProcessName.Trim();
 			profile.LevelPercent = Math.Clamp(profile.LevelPercent, 0, 100);
 		}
-		appSettings = settings;
-		StaticCareSettings staticCareSettings;
-		if (appSettings.StaticCare == null)
-		{
-			staticCareSettings = (appSettings.StaticCare = new StaticCareSettings());
-		}
-		appSettings = settings;
-		if (appSettings.PanelCare == null)
-		{
-			PanelCareSettings panelCareSettings = (appSettings.PanelCare = new PanelCareSettings());
-		}
-		appSettings = settings;
-		if (appSettings.Profiles == null)
-		{
-			List<ProcessProfile> list = (appSettings.Profiles = new List<ProcessProfile>());
-		}
+		settings.StaticCare ??= new StaticCareSettings();
+		settings.PanelCare ??= new PanelCareSettings();
 		settings.StaticCare.IdleMinutes = Math.Clamp(settings.StaticCare.IdleMinutes, 1, 240);
 		settings.StaticCare.DurationSeconds = Math.Clamp(settings.StaticCare.DurationSeconds, 5, 300);
 		settings.StaticCare.Opacity = Math.Clamp(settings.StaticCare.Opacity, 0.01, 0.3);
 		settings.StaticCare.Pattern = ScreensaverPatterns.Normalize(settings.StaticCare.Pattern);
-		staticCareSettings = settings.StaticCare;
-		if (staticCareSettings.DisplayIds == null)
-		{
-			List<string> list3 = (staticCareSettings.DisplayIds = new List<string>());
-		}
+		settings.StaticCare.DisplayIds ??= new List<string>();
 		settings.StaticCare.RegionIdleMinutes = Math.Clamp(settings.StaticCare.RegionIdleMinutes, 1, 240);
 		settings.StaticCare.RegionDurationSeconds = Math.Clamp(settings.StaticCare.RegionDurationSeconds, 5, 300);
 		settings.StaticCare.RegionCooldownMinutes = Math.Clamp(settings.StaticCare.RegionCooldownMinutes, 1, 240);
@@ -202,24 +153,19 @@ public sealed class SettingsStore
 		}
 		settings.PanelCare.RefreshPattern = ScreensaverPatterns.Normalize(settings.PanelCare.RefreshPattern);
 		settings.Screensaver.PatternIds = ScreensaverPatterns.NormalizeList(settings.Screensaver.PatternIds);
-		appSettings = settings;
-		if (appSettings.Displays == null)
-		{
-			List<DisplaySettings> list5 = (appSettings.Displays = new List<DisplaySettings>());
-		}
+		settings.Displays ??= new List<DisplaySettings>();
 		HashSet<string> hashSet = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 		List<DisplaySettings> list7 = new List<DisplaySettings>();
 		foreach (DisplaySettings display in settings.Displays)
 		{
 			if (!string.IsNullOrWhiteSpace(display.Id) && hashSet.Add(display.Id))
 			{
-				DisplaySettings displaySettings = display;
-				if (displaySettings.Name == null)
+				if (display.Name == null)
 				{
-					string text = (displaySettings.Name = string.Empty);
+					display.Name = string.Empty;
 				}
 				display.ExtraDimPercent = Math.Clamp(display.ExtraDimPercent, 0, 100);
-				display.Mode = (Enum.IsDefined(display.Mode) ? display.Mode : DisplayMode.Auto);
+				display.Mode = Enum.IsDefined(display.Mode) ? display.Mode : DisplayMode.Auto;
 				list7.Add(display);
 			}
 		}

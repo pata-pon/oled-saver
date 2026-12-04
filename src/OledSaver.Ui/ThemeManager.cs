@@ -19,9 +19,6 @@ public static class ThemeManager
 	{
 		protected override void OnRender(DrawingContext drawingContext)
 		{
-			//IL_001f: Unknown result type (might be due to invalid IL or missing references)
-			//IL_002a: Unknown result type (might be due to invalid IL or missing references)
-			//IL_002f: Unknown result type (might be due to invalid IL or missing references)
 			drawingContext.DrawImage(snapshot, new Rect(new Point(0.0 - offset.X, 0.0 - offset.Y), AdornedElement.RenderSize));
 		}
 	}
@@ -118,10 +115,6 @@ public static class ThemeManager
 
 	private static void Transition(bool dark)
 	{
-		//IL_00aa: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0194: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0199: Unknown result type (might be due to invalid IL or missing references)
-		//IL_01b6: Expected Obj, but got Unknown
 		Application current = Application.Current;
 		if (current == null)
 		{
@@ -193,12 +186,6 @@ public static class ThemeManager
 
 	private static ImageSource? Capture(FrameworkElement root, Brush? windowBackground)
 	{
-		//IL_009f: Unknown result type (might be due to invalid IL or missing references)
-		//IL_00b6: Unknown result type (might be due to invalid IL or missing references)
-		//IL_00e3: Unknown result type (might be due to invalid IL or missing references)
-		//IL_00e9: Unknown result type (might be due to invalid IL or missing references)
-		//IL_00ee: Unknown result type (might be due to invalid IL or missing references)
-		//IL_010d: Unknown result type (might be due to invalid IL or missing references)
 		if (root.ActualWidth < 1.0 || root.ActualHeight < 1.0)
 		{
 			return null;
@@ -224,7 +211,7 @@ public static class ThemeManager
 				drawingContext.DrawRectangle(brush, null, rectangle);
 			}
 			renderTargetBitmap.Render(drawingVisual);
-			((Freezable)renderTargetBitmap).Freeze();
+			renderTargetBitmap.Freeze();
 			return renderTargetBitmap;
 		}
 		catch
@@ -235,12 +222,6 @@ public static class ThemeManager
 
 	private static Point GetOffset(FrameworkElement root, AdornerLayer layer)
 	{
-		//IL_0013: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0019: Unknown result type (might be due to invalid IL or missing references)
-		//IL_001e: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0034: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0039: Unknown result type (might be due to invalid IL or missing references)
-		//IL_003c: Unknown result type (might be due to invalid IL or missing references)
 		try
 		{
 			return root.TranslatePoint(new Point(0.0, 0.0), layer);

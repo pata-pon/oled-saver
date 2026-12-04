@@ -3,15 +3,12 @@
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
-    <UseWindowsForms>true</UseWindowsForms>
-    <!-- WinForms implicit usings make System.Windows.Application ambiguous. -->
+    <!-- WinForms implicit usings made System.Windows.Application ambiguous; keep disabled for clarity. -->
     <ImplicitUsings>disable</ImplicitUsings>
     <AssemblyName>OledSaver</AssemblyName>
     <RootNamespace>OledSaver.App</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>..\..\assets\OledSaverPixIcon.ico</ApplicationIcon>
-    <!-- WPF owns DPI awareness through app.manifest; the WinForms analyzer rule does not apply. -->
-    <NoWarn>$(NoWarn);WFO0003</NoWarn>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)' == 'Release'">

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Markup;
@@ -11,7 +12,7 @@ using OledSaver.Core.Services;
 
 namespace OledSaver.Ui;
 
-public partial class QuickPanelWindow : Window, IComponentConnector
+public partial class QuickPanelWindow : Window
 {
 	private readonly IOledSaverController _controller;
 
@@ -120,9 +121,7 @@ public partial class QuickPanelWindow : Window, IComponentConnector
 
 	private void Window_KeyDown(object sender, KeyEventArgs e)
 	{
-		//IL_0001: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0008: Invalid comparison between Unknown and I4
-		if ((int)e.Key == 13)
+		if (e.Key == Key.Escape)
 		{
 			Hide();
 		}
@@ -147,6 +146,7 @@ public partial class QuickPanelWindow : Window, IComponentConnector
 		}
 		ThemeButton.Content = (darkMode ? "☾" : "☼");
 		ThemeButton.ToolTip = (darkMode ? "Switch to light theme" : "Switch to dark theme");
+		AutomationProperties.SetName(ThemeButton, darkMode ? "Switch to light theme" : "Switch to dark theme");
 	}
 
 	private void Theme_Click(object sender, RoutedEventArgs e)

@@ -52,7 +52,6 @@ public sealed class PixelAquariumPattern : ScreensaverPattern
 
 	public override void Render(DrawingContext context, double width, double height, double opacity)
 	{
-		//IL_005c: Unknown result type (might be due to invalid IL or missing references)
 		foreach (Bubble bubble in _bubbles)
 		{
 			context.DrawEllipse(Brushes.Transparent, new Pen(new SolidColorBrush(Color.FromArgb((byte)(160.0 * opacity), 160, 220, byte.MaxValue)), 1.5), new Point(bubble.X, bubble.Y), 4.0, 4.0);

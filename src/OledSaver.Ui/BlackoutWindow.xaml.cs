@@ -5,7 +5,7 @@ using System.Windows.Markup;
 
 namespace OledSaver.Ui;
 
-public partial class BlackoutWindow : Window, IComponentConnector
+public partial class BlackoutWindow : Window
 {
 	private int _remainingSeconds;
 
@@ -18,9 +18,7 @@ public partial class BlackoutWindow : Window, IComponentConnector
 		Message.Text = displayName + " is blacked out." + Environment.NewLine + ((_remainingSeconds > 0) ? ("It will restore in about " + _remainingSeconds + " seconds.") : "Press Esc to restore.");
 		KeyDown += (object _, KeyEventArgs e) =>
 		{
-			//IL_0001: Unknown result type (might be due to invalid IL or missing references)
-			//IL_0008: Invalid comparison between Unknown and I4
-			if ((int)e.Key == 13)
+			if (e.Key == Key.Escape)
 			{
 				Close();
 			}

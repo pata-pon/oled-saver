@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<Window x:Class="OledSaver.Ui.InspectionWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" WindowStyle="None" AllowsTransparency="True" Background="#FF000000" ShowInTaskbar="False" Topmost="True" ShowActivated="True" ResizeMode="NoResize" WindowStartupLocation="Manual" xmlns:ui="clr-namespace:OledSaver.Ui;assembly=OledSaver.Ui">
+<Window x:Class="OledSaver.Ui.InspectionWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Panel inspection" WindowStyle="None" AllowsTransparency="True" Background="#FF000000" ShowInTaskbar="False" Topmost="True" ShowActivated="True" ResizeMode="NoResize" WindowStartupLocation="Manual" xmlns:ui="clr-namespace:OledSaver.Ui;assembly=OledSaver.Ui">
   <Grid Name="Root">
     <TextBlock Name="Label" Foreground="#FFFFFFFF" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,16" />
   </Grid>

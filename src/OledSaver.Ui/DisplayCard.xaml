@@ -3,18 +3,18 @@
   <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,10">
     <StackPanel>
       <DockPanel LastChildFill="True">
-        <ComboBox Name="ModeBox" DockPanel.Dock="Right" Width="112" VerticalAlignment="Center" SelectionChanged="ModeBox_SelectionChanged" />
+        <ComboBox Name="ModeBox" DockPanel.Dock="Right" Width="112" VerticalAlignment="Center" AutomationProperties.Name="Dimming mode" SelectionChanged="ModeBox_SelectionChanged" />
         <TextBlock Name="NameText" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-        <Button Name="InfoButton" Content="i" Style="{StaticResource InfoCircleButtonStyle}" Margin="8,0,0,0" VerticalAlignment="Center" Click="InfoButton_Click" />
+        <Button Name="InfoButton" Content="i" Style="{StaticResource InfoCircleButtonStyle}" Margin="8,0,0,0" VerticalAlignment="Center" AutomationProperties.Name="Display information" AutomationProperties.HelpText="Explains dimming modes and display controls" Click="InfoButton_Click" />
         <Border Name="PrimaryBadge" Background="{DynamicResource AccentSoftBrush}" CornerRadius="4" Padding="6,2" Margin="8,0,0,0" VerticalAlignment="Center" HorizontalAlignment="Left">
           <TextBlock Text="PRIMARY" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" />
         </Border>
       </DockPanel>
       <Grid Margin="0,10,0,0">
-        <TextBlock Text="Extra dimming" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" />
+        <TextBlock Name="DimLabel" Text="Extra dimming" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" />
         <TextBlock Name="DimValueText" HorizontalAlignment="Right" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" />
       </Grid>
-      <Slider Name="DimSlider" Minimum="0" Maximum="100" SmallChange="1" LargeChange="10" IsSnapToTickEnabled="True" TickFrequency="1" Margin="0,2,0,0" ValueChanged="DimSlider_ValueChanged" PreviewMouseWheel="DimSlider_PreviewMouseWheel" PreviewKeyDown="DimSlider_PreviewKeyDown" />
+      <Slider Name="DimSlider" Minimum="0" Maximum="100" SmallChange="1" LargeChange="10" IsSnapToTickEnabled="True" TickFrequency="1" Margin="0,2,0,0" AutomationProperties.LabeledBy="{Binding ElementName=DimLabel}" ValueChanged="DimSlider_ValueChanged" PreviewMouseWheel="DimSlider_PreviewMouseWheel" PreviewKeyDown="DimSlider_PreviewKeyDown" />
       <TextBlock Name="ActiveText" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" Margin="0,2,0,0" />
       <TextBlock Name="StatusText" Style="{StaticResource CaptionTextStyle}" Margin="0,2,0,0" />
       <TextBlock Name="NoticeText" FontSize="12" Foreground="{DynamicResource NoticeBrush}" TextWrapping="Wrap" Margin="0,4,0,0" Visibility="Collapsed" />

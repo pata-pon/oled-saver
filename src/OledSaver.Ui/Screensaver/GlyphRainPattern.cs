@@ -58,7 +58,6 @@ public sealed class GlyphRainPattern : ScreensaverPattern
 
 	public override void Render(DrawingContext context, double width, double height, double opacity)
 	{
-		//IL_004d: Unknown result type (might be due to invalid IL or missing references)
 		foreach (Drop drop in _drops)
 		{
 			_text = MakeText(drop.Character.ToString(), 12, opacity);

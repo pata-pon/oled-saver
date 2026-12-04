@@ -1,18 +1,15 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
 using System.Drawing.Text;
 using System.Runtime.InteropServices;
-using System.Windows.Forms;
 
 namespace OledSaver.App.Services;
 
 internal static class TrayIconFactory
 {
-	public static NotifyIcon? Last { get; private set; }
-
-	public static Icon Create(TrayVisualState state)
+	public static nint Create(TrayVisualState state)
 	{
 		using Bitmap bitmap = new Bitmap(32, 32, PixelFormat.Format32bppArgb);
 		using Graphics graphics = Graphics.FromImage(bitmap);
@@ -37,15 +34,14 @@ internal static class TrayIconFactory
 			DrawError(graphics);
 			break;
 		}
-		nint hicon = bitmap.GetHicon();
-		try
+		return bitmap.GetHicon();
+	}
+
+	public static void Destroy(nint hIcon)
+	{
+		if (hIcon != 0)
 		{
-			using Icon icon = Icon.FromHandle(hicon);
-			return (Icon)icon.Clone();
-		}
-		finally
-		{
-			DestroyIcon(hicon);
+			DestroyIcon(hIcon);
 		}
 	}
 

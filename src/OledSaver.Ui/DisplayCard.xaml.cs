@@ -1,6 +1,7 @@
 using System;
 using System.ComponentModel;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Markup;
@@ -11,7 +12,7 @@ using OledSaver.Core.Services;
 
 namespace OledSaver.Ui;
 
-public partial class DisplayCard : UserControl, IComponentConnector
+public partial class DisplayCard : UserControl
 {
 	private readonly IOledSaverController _controller;
 
@@ -37,10 +38,13 @@ public partial class DisplayCard : UserControl, IComponentConnector
 		{
 			NameText.Text = State.Name;
 			PrimaryBadge.Visibility = ((!State.IsPrimary) ? Visibility.Collapsed : Visibility.Visible);
+			AutomationProperties.SetName(ModeBox, State.Name + " dimming mode");
+			AutomationProperties.SetName(InfoButton, State.Name + " display information");
 			ModeBox.SelectedItem = State.Mode;
 			DimSlider.Value = State.ExtraDimPercent;
 			DimSlider.IsEnabled = !State.HdrEnabled;
 			DimValueText.Text = State.ExtraDimText;
+			AutomationProperties.SetName(DimSlider, State.Name + " extra dimming " + State.ExtraDimPercent + " percent");
 			ActiveText.Text = "Active: " + DimmingPolicy.Describe(State.Effective);
 			TextBlock activeText = ActiveText;
 			Brush foreground;
@@ -65,6 +69,9 @@ public partial class DisplayCard : UserControl, IComponentConnector
 			OverlayWarning.Visibility = ((State.Effective != EffectiveMechanism.Overlay) ? Visibility.Collapsed : Visibility.Visible);
 			EnabledCheck.IsChecked = State.Enabled;
 			BlackoutButton.Content = (State.IsBlackedOut ? "Restore" : "Blackout");
+			AutomationProperties.SetName(IdentifyButton, "Identify " + State.Name);
+			AutomationProperties.SetName(InspectButton, "Inspect " + State.Name);
+			AutomationProperties.SetName(BlackoutButton, (State.IsBlackedOut ? "Restore " : "Blackout ") + State.Name);
 			ResolutionText.Text = $"{State.Width} x {State.Height} at {State.Left},{State.Top}";
 			HdrText.Text = State.HdrText;
 			DdcText.Text = State.DdcText;
@@ -103,11 +110,9 @@ public partial class DisplayCard : UserControl, IComponentConnector
 
 	private void DimSlider_PreviewMouseWheel(object sender, MouseWheelEventArgs e)
 	{
-		//IL_000e: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0014: Unknown result type (might be due to invalid IL or missing references)
 		if (DimSlider.IsEnabled)
 		{
-			int num = ((((int)Keyboard.Modifiers & (int)ModifierKeys.Shift) != 0) ? 1 : 5);
+			int num = ((Keyboard.Modifiers & ModifierKeys.Shift) != 0) ? 1 : 5;
 			int num2 = ((e.Delta > 0) ? num : (-num));
 			int num3 = Math.Clamp(State.ExtraDimPercent + num2, 0, 100);
 			DimSlider.Value = num3;
@@ -117,17 +122,9 @@ public partial class DisplayCard : UserControl, IComponentConnector
 
 	private void DimSlider_PreviewKeyDown(object sender, KeyEventArgs e)
 	{
-		//IL_000e: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0014: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0016: Invalid comparison between Unknown and I4
-		//IL_0020: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0025: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0026: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0029: Unknown result type (might be due to invalid IL or missing references)
-		//IL_004f: Expected I4, but got Unknown
 		if (DimSlider.IsEnabled)
 		{
-			int num = ((((int)Keyboard.Modifiers & (int)ModifierKeys.Shift) > 0) ? 1 : 5);
+			int num = ((Keyboard.Modifiers & ModifierKeys.Shift) != 0) ? 1 : 5;
 			int? num2 = e.Key switch
 			{
 				Key.Left or Key.Down => Math.Clamp(State.ExtraDimPercent - num, 0, 100),

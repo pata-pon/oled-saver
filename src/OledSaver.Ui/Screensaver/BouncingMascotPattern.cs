@@ -16,10 +16,6 @@ public sealed class BouncingMascotPattern : ScreensaverPattern
 
 	public override void Reset(double width, double height, double density)
 	{
-		//IL_003d: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0042: Unknown result type (might be due to invalid IL or missing references)
-		//IL_005a: Unknown result type (might be due to invalid IL or missing references)
-		//IL_005f: Unknown result type (might be due to invalid IL or missing references)
 		_rect = new Rect(width / 2.0 - 16.0, height / 2.0 - 16.0, 32.0, 32.0);
 		_velocity = new Vector(120.0, 90.0);
 	}
@@ -44,7 +40,6 @@ public sealed class BouncingMascotPattern : ScreensaverPattern
 
 	public override void Render(DrawingContext context, double width, double height, double opacity)
 	{
-		//IL_0026: Unknown result type (might be due to invalid IL or missing references)
 		context.DrawRectangle(new SolidColorBrush(Color.FromArgb((byte)(255.0 * opacity), byte.MaxValue, 220, 70)), null, _rect);
 	}
 }

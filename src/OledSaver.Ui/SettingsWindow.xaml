@@ -25,7 +25,7 @@
           <RadioButton Name="NavAbout" Content="About" Style="{StaticResource NavRadioStyle}" Tag="About" Checked="Nav_Checked" />
         </StackPanel>
         <TextBlock Grid.Row="2" Text="Portable, passive, no telemetry." Style="{StaticResource CaptionTextStyle}" Margin="8,12,0,0" />
-        <Button Name="ThemeButton" Content="☼" Style="{StaticResource IconButtonStyle}" Grid.Row="3" Margin="8,8,0,0" HorizontalAlignment="Left" Click="Theme_Click" />
+        <Button Name="ThemeButton" Content="☼" Style="{StaticResource IconButtonStyle}" Grid.Row="3" Margin="8,8,0,0" HorizontalAlignment="Left" AutomationProperties.Name="Switch theme" Click="Theme_Click" />
       </Grid>
     </Border>
     <Grid Column="1" Margin="26,24,26,20">
@@ -94,7 +94,7 @@
                   <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
                 <TextBlock Text="Dim down" Style="{StaticResource CaptionTextStyle}" />
-                <TextBox Name="DimDownBox" Grid.Column="1" Width="220" HorizontalAlignment="Left" />
+                <TextBox Name="DimDownBox" Grid.Column="1" Width="220" HorizontalAlignment="Left" AutomationProperties.Name="Dim down hotkey" />
               </Grid>
               <Grid Margin="0,0,0,6">
                 <Grid.ColumnDefinitions>
@@ -102,7 +102,7 @@
                   <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
                 <TextBlock Text="Dim up" Style="{StaticResource CaptionTextStyle}" />
-                <TextBox Name="DimUpBox" Grid.Column="1" Width="220" HorizontalAlignment="Left" />
+                <TextBox Name="DimUpBox" Grid.Column="1" Width="220" HorizontalAlignment="Left" AutomationProperties.Name="Dim up hotkey" />
               </Grid>
               <Grid Margin="0,0,0,6">
                 <Grid.ColumnDefinitions>
@@ -110,7 +110,7 @@
                   <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
                 <TextBlock Text="Toggle dimming" Style="{StaticResource CaptionTextStyle}" />
-                <TextBox Name="ToggleBox" Grid.Column="1" Width="220" HorizontalAlignment="Left" />
+                <TextBox Name="ToggleBox" Grid.Column="1" Width="220" HorizontalAlignment="Left" AutomationProperties.Name="Toggle dimming hotkey" />
               </Grid>
               <Grid Margin="0,0,0,12">
                 <Grid.ColumnDefinitions>
@@ -118,7 +118,7 @@
                   <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
                 <TextBlock Text="Reset all dimming" Style="{StaticResource CaptionTextStyle}" />
-                <TextBox Name="ResetBox" Grid.Column="1" Width="220" HorizontalAlignment="Left" />
+                <TextBox Name="ResetBox" Grid.Column="1" Width="220" HorizontalAlignment="Left" AutomationProperties.Name="Reset all dimming hotkey" />
               </Grid>
               <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                 <Button Content="Apply" Style="{StaticResource PrimaryButtonStyle}" Padding="14,6" Click="ApplyHotkeys_Click" />
@@ -135,7 +135,7 @@
           <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,16">
             <StackPanel>
               <CheckBox Name="ScheduleEnabledCheck" Content="Enable schedule" Margin="0,0,0,8" />
-              <ComboBox Name="ScheduleModeBox" Width="140" HorizontalAlignment="Left" Margin="0,0,0,8">
+              <ComboBox Name="ScheduleModeBox" Width="140" HorizontalAlignment="Left" Margin="0,0,0,8" AutomationProperties.Name="Schedule mode">
                 <ComboBoxItem Content="Fixed" Tag="fixed" IsSelected="True" />
                 <ComboBoxItem Content="Sunset/sunrise" Tag="sunset" />
               </ComboBox>
@@ -145,7 +145,7 @@
                   <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
                 <TextBlock Text="Start time (24h)" Style="{StaticResource CaptionTextStyle}" />
-                <TextBox Name="ScheduleStartBox" Grid.Column="1" Width="100" HorizontalAlignment="Left" />
+                <TextBox Name="ScheduleStartBox" Grid.Column="1" Width="100" HorizontalAlignment="Left" AutomationProperties.Name="Schedule start time" />
               </Grid>
               <Grid Margin="0,0,0,6">
                 <Grid.ColumnDefinitions>
@@ -153,7 +153,7 @@
                   <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
                 <TextBlock Text="End time (24h)" Style="{StaticResource CaptionTextStyle}" />
-                <TextBox Name="ScheduleEndBox" Grid.Column="1" Width="100" HorizontalAlignment="Left" />
+                <TextBox Name="ScheduleEndBox" Grid.Column="1" Width="100" HorizontalAlignment="Left" AutomationProperties.Name="Schedule end time" />
               </Grid>
               <Grid Margin="0,0,0,6">
                 <Grid.ColumnDefinitions>
@@ -161,7 +161,7 @@
                   <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
                 <TextBlock Text="Transition minutes" Style="{StaticResource CaptionTextStyle}" />
-                <TextBox Name="ScheduleTransitionBox" Grid.Column="1" Width="100" HorizontalAlignment="Left" />
+                <TextBox Name="ScheduleTransitionBox" Grid.Column="1" Width="100" HorizontalAlignment="Left" AutomationProperties.Name="Schedule transition minutes" />
               </Grid>
               <Grid Margin="0,0,0,6">
                 <Grid.ColumnDefinitions>
@@ -169,7 +169,7 @@
                   <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
                 <TextBlock Text="Level percent" Style="{StaticResource CaptionTextStyle}" />
-                <TextBox Name="ScheduleLevelBox" Grid.Column="1" Width="100" HorizontalAlignment="Left" />
+                <TextBox Name="ScheduleLevelBox" Grid.Column="1" Width="100" HorizontalAlignment="Left" AutomationProperties.Name="Schedule dimming level percent" />
               </Grid>
               <Grid Margin="0,0,0,6">
                 <Grid.ColumnDefinitions>
@@ -177,7 +177,7 @@
                   <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
                 <TextBlock Text="Latitude" Style="{StaticResource CaptionTextStyle}" />
-                <TextBox Name="ScheduleLatitudeBox" Grid.Column="1" Width="100" HorizontalAlignment="Left" />
+                <TextBox Name="ScheduleLatitudeBox" Grid.Column="1" Width="100" HorizontalAlignment="Left" AutomationProperties.Name="Schedule latitude" />
               </Grid>
               <Grid Margin="0,0,0,12">
                 <Grid.ColumnDefinitions>
@@ -185,7 +185,7 @@
                   <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
                 <TextBlock Text="Longitude" Style="{StaticResource CaptionTextStyle}" />
-                <TextBox Name="ScheduleLongitudeBox" Grid.Column="1" Width="100" HorizontalAlignment="Left" />
+                <TextBox Name="ScheduleLongitudeBox" Grid.Column="1" Width="100" HorizontalAlignment="Left" AutomationProperties.Name="Schedule longitude" />
               </Grid>
               <CheckBox Name="ScheduleWarmthCheck" Content="Apply warm color at night" Margin="0,0,0,8" />
               <Grid Margin="0,0,0,12">
@@ -194,7 +194,7 @@
                   <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
                 <TextBlock Text="Warm color K" Style="{StaticResource CaptionTextStyle}" />
-                <TextBox Name="ScheduleWarmthKBox" Grid.Column="1" Width="100" HorizontalAlignment="Left" />
+                <TextBox Name="ScheduleWarmthKBox" Grid.Column="1" Width="100" HorizontalAlignment="Left" AutomationProperties.Name="Warm color temperature in Kelvin" />
               </Grid>
               <Button Name="ApplyScheduleButton" Content="Apply schedule" Style="{StaticResource PrimaryButtonStyle}" Click="ApplySchedule_Click" />
             </StackPanel>
@@ -213,9 +213,9 @@
                   <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
                 <TextBlock Text="Filter" Style="{StaticResource CaptionTextStyle}" />
-                <TextBox Name="ProfileFilterBox" Grid.Column="1" Width="240" HorizontalAlignment="Left" TextChanged="ProfileFilter_Changed" />
+                <TextBox Name="ProfileFilterBox" Grid.Column="1" Width="240" HorizontalAlignment="Left" AutomationProperties.Name="Filter running processes" TextChanged="ProfileFilter_Changed" />
               </Grid>
-              <ListBox Name="RunningProcessListBox" Height="170" Margin="0,0,0,8" SelectionChanged="RunningProcess_SelectionChanged">
+              <ListBox Name="RunningProcessListBox" Height="170" Margin="0,0,0,8" AutomationProperties.Name="Running processes" SelectionChanged="RunningProcess_SelectionChanged">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate>
                     <StackPanel Orientation="Horizontal">
@@ -239,7 +239,7 @@
                   <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
                 <TextBlock Text="Process name" Style="{StaticResource CaptionTextStyle}" />
-                <TextBox Name="ProfileNameBox" Grid.Column="1" Width="200" HorizontalAlignment="Left" />
+                <TextBox Name="ProfileNameBox" Grid.Column="1" Width="200" HorizontalAlignment="Left" AutomationProperties.Name="Profile process name" />
               </Grid>
               <Grid Margin="0,0,0,6">
                 <Grid.ColumnDefinitions>
@@ -247,7 +247,7 @@
                   <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
                 <TextBlock Text="Action" Style="{StaticResource CaptionTextStyle}" />
-                <ComboBox Name="ProfileActionBox" Grid.Column="1" Width="160" HorizontalAlignment="Left">
+                <ComboBox Name="ProfileActionBox" Grid.Column="1" Width="160" HorizontalAlignment="Left" AutomationProperties.Name="Profile action">
                   <ComboBoxItem Content="Default" />
                   <ComboBoxItem Content="Suspend dimming" />
                   <ComboBoxItem Content="Force level" />
@@ -260,14 +260,14 @@
                   <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
                 <TextBlock Text="Force level %" Style="{StaticResource CaptionTextStyle}" />
-                <TextBox Name="ProfileLevelBox" Grid.Column="1" Width="80" Text="50" HorizontalAlignment="Left" />
+                <TextBox Name="ProfileLevelBox" Grid.Column="1" Width="80" Text="50" HorizontalAlignment="Left" AutomationProperties.Name="Profile force level percent" />
               </Grid>
               <CheckBox Name="ProfileApplyToAllDisplaysCheck" Content="Apply to all displays" Margin="0,0,0,10" />
               <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                 <Button Name="AddProfileButton" Content="Add/upsert" Style="{StaticResource PrimaryButtonStyle}" Click="AddProfile_Click" />
                 <Button Name="DeleteProfileButton" Content="Delete selected" Style="{StaticResource DangerButtonStyle}" Margin="8,0,0,0" Click="DeleteProfile_Click" />
               </StackPanel>
-              <ListBox Name="ProfileListBox" Height="180" />
+              <ListBox Name="ProfileListBox" Height="180" AutomationProperties.Name="Saved profiles" />
             </StackPanel>
           </Border>
         </StackPanel>
@@ -288,7 +288,7 @@
                   <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
                 <TextBlock Text="Reminder after minutes" Style="{StaticResource CaptionTextStyle}" />
-                <TextBox Name="CareReminderMinutesBox" Grid.Column="1" Width="80" HorizontalAlignment="Left" />
+                <TextBox Name="CareReminderMinutesBox" Grid.Column="1" Width="80" HorizontalAlignment="Left" AutomationProperties.Name="Static session reminder minutes" />
               </Grid>
               <Button Content="Refresh panel care summary" Style="{StaticResource SecondaryButtonStyle}" Padding="12,6" Click="RefreshCareSummary_Click" />
             </StackPanel>
@@ -304,7 +304,7 @@
                   <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
                 <TextBlock Text="Idle minutes before care" Style="{StaticResource CaptionTextStyle}" />
-                <TextBox Name="StaticCareIdleMinutesBox" Grid.Column="1" Width="80" HorizontalAlignment="Left" />
+                <TextBox Name="StaticCareIdleMinutesBox" Grid.Column="1" Width="80" HorizontalAlignment="Left" AutomationProperties.Name="Idle minutes before static care" />
               </Grid>
               <Grid Margin="0,0,0,12">
                 <Grid.ColumnDefinitions>
@@ -312,7 +312,7 @@
                   <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
                 <TextBlock Text="Duration seconds" Style="{StaticResource CaptionTextStyle}" />
-                <TextBox Name="StaticCareDurationBox" Grid.Column="1" Width="80" HorizontalAlignment="Left" />
+                <TextBox Name="StaticCareDurationBox" Grid.Column="1" Width="80" HorizontalAlignment="Left" AutomationProperties.Name="Static care duration seconds" />
               </Grid>
               <Button Content="Start refresh routine now" Style="{StaticResource SecondaryButtonStyle}" Padding="12,6" Click="StartRefresh_Click" />
             </StackPanel>
@@ -327,7 +327,7 @@
                   <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
                 <TextBlock Text="Refresh time (24h)" Style="{StaticResource CaptionTextStyle}" />
-                <TextBox Name="RefreshTimeBox" Grid.Column="1" Width="100" HorizontalAlignment="Left" />
+                <TextBox Name="RefreshTimeBox" Grid.Column="1" Width="100" HorizontalAlignment="Left" AutomationProperties.Name="Scheduled refresh time" />
               </Grid>
               <Grid Margin="0,0,0,6">
                 <Grid.ColumnDefinitions>
@@ -335,7 +335,7 @@
                   <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
                 <TextBlock Text="Duration seconds" Style="{StaticResource CaptionTextStyle}" />
-                <TextBox Name="RefreshDurationBox" Grid.Column="1" Width="100" HorizontalAlignment="Left" />
+                <TextBox Name="RefreshDurationBox" Grid.Column="1" Width="100" HorizontalAlignment="Left" AutomationProperties.Name="Scheduled refresh duration seconds" />
               </Grid>
               <TextBlock Name="RefreshLastRunText" Style="{StaticResource CaptionTextStyle}" Margin="0,6,0,0" />
             </StackPanel>
@@ -355,7 +355,7 @@
                   <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
                 <TextBlock Text="Idle minutes" Style="{StaticResource CaptionTextStyle}" />
-                <TextBox Name="ScreensaverIdleBox" Grid.Column="1" Width="80" HorizontalAlignment="Left" TextChanged="Screensaver_Changed" />
+                <TextBox Name="ScreensaverIdleBox" Grid.Column="1" Width="80" HorizontalAlignment="Left" AutomationProperties.Name="Screensaver idle minutes" TextChanged="Screensaver_Changed" />
               </Grid>
               <Grid Margin="0,0,0,6">
                 <Grid.ColumnDefinitions>
@@ -363,7 +363,7 @@
                   <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
                 <TextBlock Text="Opacity" Style="{StaticResource CaptionTextStyle}" />
-                <Slider Name="ScreensaverOpacitySlider" Grid.Column="1" Width="150" Minimum="0.1" Maximum="1.0" ValueChanged="Screensaver_Changed" />
+                <Slider Name="ScreensaverOpacitySlider" Grid.Column="1" Width="150" Minimum="0.1" Maximum="1.0" AutomationProperties.Name="Screensaver opacity" ValueChanged="Screensaver_Changed" />
               </Grid>
               <Grid Margin="0,0,0,6">
                 <Grid.ColumnDefinitions>
@@ -371,7 +371,7 @@
                   <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
                 <TextBlock Text="Speed" Style="{StaticResource CaptionTextStyle}" />
-                <Slider Name="ScreensaverSpeedSlider" Grid.Column="1" Width="150" Minimum="0.25" Maximum="4.0" ValueChanged="Screensaver_Changed" />
+                <Slider Name="ScreensaverSpeedSlider" Grid.Column="1" Width="150" Minimum="0.25" Maximum="4.0" AutomationProperties.Name="Screensaver speed" ValueChanged="Screensaver_Changed" />
               </Grid>
               <Grid Margin="0,0,0,6">
                 <Grid.ColumnDefinitions>
@@ -379,14 +379,14 @@
                   <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
                 <TextBlock Text="Density" Style="{StaticResource CaptionTextStyle}" />
-                <Slider Name="ScreensaverDensitySlider" Grid.Column="1" Width="150" Minimum="0.25" Maximum="4.0" ValueChanged="Screensaver_Changed" />
+                <Slider Name="ScreensaverDensitySlider" Grid.Column="1" Width="150" Minimum="0.25" Maximum="4.0" AutomationProperties.Name="Screensaver density" ValueChanged="Screensaver_Changed" />
               </Grid>
             </StackPanel>
           </Border>
           <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,16">
             <StackPanel>
               <TextBlock Text="Displays" Style="{StaticResource SubheadingTextStyle}" />
-              <ListBox Name="ScreensaverDisplayListBox" Height="100" SelectionMode="Extended" SelectionChanged="ScreensaverDisplay_SelectionChanged">
+              <ListBox Name="ScreensaverDisplayListBox" Height="100" SelectionMode="Extended" AutomationProperties.Name="Screensaver displays" SelectionChanged="ScreensaverDisplay_SelectionChanged">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate>
                     <TextBlock VerticalAlignment="Center" Text="{Binding Name}" />
@@ -399,7 +399,7 @@
           <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,16">
             <StackPanel>
               <TextBlock Text="Patterns" Style="{StaticResource SubheadingTextStyle}" />
-              <ListBox Name="ScreensaverPatternListBox" Height="150" SelectionMode="Extended" SelectionChanged="ScreensaverPattern_SelectionChanged">
+              <ListBox Name="ScreensaverPatternListBox" Height="150" SelectionMode="Extended" AutomationProperties.Name="Screensaver patterns" SelectionChanged="ScreensaverPattern_SelectionChanged">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate>
                     <TextBlock VerticalAlignment="Center" Text="{Binding}" />

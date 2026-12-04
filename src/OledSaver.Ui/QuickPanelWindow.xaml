@@ -5,9 +5,9 @@
       <DockPanel LastChildFill="False" Margin="0,0,0,12">
         <TextBlock Text="OLED Saver" Style="{StaticResource HeadingTextStyle}" FontSize="18" />
         <Button Name="PauseButton" Content="Pause" Style="{StaticResource SecondaryButtonStyle}" Margin="6,0,0,0" DockPanel.Dock="Right" Click="Pause_Click" />
-        <Button Name="SettingsButton" Content="⚙" Style="{StaticResource IconButtonStyle}" Margin="6,0,0,0" DockPanel.Dock="Right" Click="Settings_Click" />
-        <Button Name="ThemeButton" Content="☼" Style="{StaticResource IconButtonStyle}" Margin="6,0,0,0" DockPanel.Dock="Right" Click="Theme_Click" />
-        <Button Name="InfoButton" Content="i" Style="{StaticResource InfoCircleButtonStyle}" Margin="6,0,0,0" DockPanel.Dock="Right" Click="Info_Click" />
+        <Button Name="SettingsButton" Content="⚙" Style="{StaticResource IconButtonStyle}" Margin="6,0,0,0" DockPanel.Dock="Right" AutomationProperties.Name="Settings" AutomationProperties.HelpText="Open settings" Click="Settings_Click" />
+        <Button Name="ThemeButton" Content="☼" Style="{StaticResource IconButtonStyle}" Margin="6,0,0,0" DockPanel.Dock="Right" AutomationProperties.Name="Switch theme" Click="Theme_Click" />
+        <Button Name="InfoButton" Content="i" Style="{StaticResource InfoCircleButtonStyle}" Margin="6,0,0,0" DockPanel.Dock="Right" AutomationProperties.Name="Information" AutomationProperties.HelpText="Open OLED Saver guide" Click="Info_Click" />
       </DockPanel>
       <Border Name="StartupBanner" Background="{DynamicResource AccentSoftBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,0,12" Visibility="Collapsed">
         <StackPanel>

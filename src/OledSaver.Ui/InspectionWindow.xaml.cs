@@ -7,7 +7,7 @@ using System.Windows.Threading;
 
 namespace OledSaver.Ui;
 
-public partial class InspectionWindow : Window, IComponentConnector
+public partial class InspectionWindow : Window
 {
 	private readonly int[] _colors = new int[4] { 0, 16777215, 8421504, 8388608 };
 
@@ -17,9 +17,6 @@ public partial class InspectionWindow : Window, IComponentConnector
 
 	public InspectionWindow(string displayName)
 	{
-		//IL_002f: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0034: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0046: Expected Obj, but got Unknown
 		InitializeComponent();
 		ThemeManager.Apply(this, ThemeManager.IsDarkMode);
 		_timer = new DispatcherTimer
@@ -34,11 +31,7 @@ public partial class InspectionWindow : Window, IComponentConnector
 		ApplyColor();
 		KeyDown += (object _, KeyEventArgs e) =>
 		{
-			//IL_0001: Unknown result type (might be due to invalid IL or missing references)
-			//IL_0008: Invalid comparison between Unknown and I4
-			//IL_000b: Unknown result type (might be due to invalid IL or missing references)
-			//IL_0012: Invalid comparison between Unknown and I4
-			if ((int)e.Key == 13 || (int)e.Key == 18)
+			if (e.Key == Key.Escape || e.Key == Key.Space)
 			{
 				Close();
 			}

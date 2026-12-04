@@ -37,16 +37,8 @@ public sealed class RecoveryStore
 				warning = "Recovery file was empty.";
 				return null;
 			}
-			RecoveryState recoveryState2 = recoveryState;
-			if (recoveryState2.Gamma == null)
-			{
-				List<GammaRecovery> list = (recoveryState2.Gamma = new List<GammaRecovery>());
-			}
-			recoveryState2 = recoveryState;
-			if (recoveryState2.Hardware == null)
-			{
-				List<HardwareRecovery> list3 = (recoveryState2.Hardware = new List<HardwareRecovery>());
-			}
+			recoveryState.Gamma ??= new List<GammaRecovery>();
+			recoveryState.Hardware ??= new List<HardwareRecovery>();
 			return recoveryState;
 		}
 		catch (Exception ex)

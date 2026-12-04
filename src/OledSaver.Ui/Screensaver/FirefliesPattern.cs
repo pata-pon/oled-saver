@@ -22,10 +22,6 @@ public sealed class FirefliesPattern : ScreensaverPattern
 
 	public override void Reset(double width, double height, double density)
 	{
-		//IL_0035: Unknown result type (might be due to invalid IL or missing references)
-		//IL_003a: Unknown result type (might be due to invalid IL or missing references)
-		//IL_006a: Unknown result type (might be due to invalid IL or missing references)
-		//IL_006f: Unknown result type (might be due to invalid IL or missing references)
 		_bugs.Clear();
 		for (int i = 0; i < Math.Max(8, (int)(24.0 * density)); i++)
 		{
@@ -62,7 +58,6 @@ public sealed class FirefliesPattern : ScreensaverPattern
 
 	public override void Render(DrawingContext context, double width, double height, double opacity)
 	{
-		//IL_0084: Unknown result type (might be due to invalid IL or missing references)
 		Pen pen = new Pen(new SolidColorBrush(Color.FromArgb((byte)(110.0 * opacity), byte.MaxValue, 250, 160)), 12.0);
 		PenLineCap startLineCap = (pen.EndLineCap = PenLineCap.Round);
 		pen.StartLineCap = startLineCap;

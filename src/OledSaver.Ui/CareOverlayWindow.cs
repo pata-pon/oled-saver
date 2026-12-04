@@ -106,8 +106,6 @@ public sealed class CareOverlayWindow : Window
 
 		protected override void OnRender(DrawingContext drawingContext)
 		{
-			//IL_0071: Unknown result type (might be due to invalid IL or missing references)
-			//IL_00df: Unknown result type (might be due to invalid IL or missing references)
 			base.OnRender(drawingContext);
 			double actualWidth = ActualWidth;
 			double actualHeight = ActualHeight;
@@ -139,9 +137,7 @@ public sealed class CareOverlayWindow : Window
 
 	public CareOverlayWindow(int left, int top, int width, int height, double opacity, int durationSeconds)
 	{
-		//IL_0089: Unknown result type (might be due to invalid IL or missing references)
-		//IL_008e: Unknown result type (might be due to invalid IL or missing references)
-		//IL_00a9: Expected Obj, but got Unknown
+		Title = "Panel care overlay";
 		WindowStyle = WindowStyle.None;
 		ResizeMode = ResizeMode.NoResize;
 		ShowInTaskbar = false;

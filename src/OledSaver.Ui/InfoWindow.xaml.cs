@@ -4,7 +4,7 @@ using System.Windows.Markup;
 
 namespace OledSaver.Ui;
 
-public partial class InfoWindow : Window, IComponentConnector
+public partial class InfoWindow : Window
 {
 	public InfoWindow(string title, string body)
 	{

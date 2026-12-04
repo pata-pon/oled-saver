@@ -13,22 +13,8 @@ public static class WindowPlacement
 		public int y;
 	}
 
-	private const uint HWND_TOPMOST = uint.MaxValue;
-
-	private const uint SWP_NOMOVE = 2u;
-
-	private const uint SWP_NOSIZE = 1u;
-
-	private const uint SWP_NOACTIVATE = 16u;
-
-	private const uint SWP_SHOWWINDOW = 64u;
-
 	public static void BottomRight(Window window, int margin, int extraBottom = 0)
 	{
-		//IL_0001: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0006: Unknown result type (might be due to invalid IL or missing references)
-		//IL_001e: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0023: Unknown result type (might be due to invalid IL or missing references)
 		Rect workArea = SystemParameters.WorkArea;
 		window.Left = workArea.Right - window.ActualWidth - (double)margin;
 		workArea = SystemParameters.WorkArea;
@@ -70,8 +56,4 @@ public static class WindowPlacement
 
 	[DllImport("shcore.dll")]
 	private static extern int GetDpiForMonitor(nint hmonitor, int dpiType, out uint dpiX, out uint dpiY);
-
-	[DllImport("user32.dll", SetLastError = true)]
-	[return: MarshalAs(UnmanagedType.Bool)]
-	private static extern bool SetWindowPos(nint hwnd, nint insertedAfter, int x, int y, int cx, int cy, uint flags);
 }

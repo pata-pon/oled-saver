@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<Window x:Class="OledSaver.Ui.OsdWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" WindowStyle="None" AllowsTransparency="True" Background="#00FFFFFF" ShowInTaskbar="False" Topmost="True" ShowActivated="False" ResizeMode="NoResize" SizeToContent="WidthAndHeight" Focusable="False" xmlns:ui="clr-namespace:OledSaver.Ui;assembly=OledSaver.Ui">
+<Window x:Class="OledSaver.Ui.OsdWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="OLED Saver notification" WindowStyle="None" AllowsTransparency="True" Background="#00FFFFFF" ShowInTaskbar="False" Topmost="True" ShowActivated="False" ResizeMode="NoResize" SizeToContent="WidthAndHeight" Focusable="False" xmlns:ui="clr-namespace:OledSaver.Ui;assembly=OledSaver.Ui">
   <Border Background="{DynamicResource OsdBackgroundBrush}" CornerRadius="8" Padding="18,12" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
     <TextBlock Name="Message" Foreground="#FFFFFFFF" FontSize="14" TextWrapping="NoWrap" />
   </Border>

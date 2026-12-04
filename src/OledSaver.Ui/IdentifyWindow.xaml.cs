@@ -8,7 +8,7 @@ using OledSaver.Core.Models;
 
 namespace OledSaver.Ui;
 
-public partial class IdentifyWindow : Window, IComponentConnector
+public partial class IdentifyWindow : Window
 {
 	private DispatcherTimer? _timer;
 
@@ -40,9 +40,6 @@ public partial class IdentifyWindow : Window, IComponentConnector
 
 	private void StartTimer()
 	{
-		//IL_0001: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0006: Unknown result type (might be due to invalid IL or missing references)
-		//IL_001c: Expected Obj, but got Unknown
 		_timer = new DispatcherTimer
 		{
 			Interval = TimeSpan.FromMilliseconds(1200L)

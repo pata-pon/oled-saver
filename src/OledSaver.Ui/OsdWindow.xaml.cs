@@ -7,7 +7,7 @@ using System.Windows.Threading;
 
 namespace OledSaver.Ui;
 
-public partial class OsdWindow : Window, IComponentConnector
+public partial class OsdWindow : Window
 {
 	private DispatcherTimer? _timer;
 
@@ -35,9 +35,6 @@ public partial class OsdWindow : Window, IComponentConnector
 
 	private void RestartTimer(int durationMs)
 	{
-		//IL_0009: Unknown result type (might be due to invalid IL or missing references)
-		//IL_000e: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0020: Expected Obj, but got Unknown
 		if (_timer == null)
 		{
 			_timer = new DispatcherTimer

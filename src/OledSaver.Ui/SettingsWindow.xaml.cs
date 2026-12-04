@@ -6,6 +6,7 @@ using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Interop;
 using System.Windows.Markup;
@@ -18,7 +19,7 @@ using OledSaver.Core.Services;
 
 namespace OledSaver.Ui;
 
-public partial class SettingsWindow : Window, IComponentConnector
+public partial class SettingsWindow : Window
 {
 	private sealed class ProcessChoice
 	{
@@ -218,6 +219,7 @@ public partial class SettingsWindow : Window, IComponentConnector
 		}
 		ThemeButton.Content = (darkMode ? "☾" : "☼");
 		ThemeButton.ToolTip = (darkMode ? "Switch to light theme" : "Switch to dark theme");
+		AutomationProperties.SetName(ThemeButton, darkMode ? "Switch to light theme" : "Switch to dark theme");
 	}
 
 	private void Theme_Click(object sender, RoutedEventArgs e)
@@ -243,7 +245,7 @@ public partial class SettingsWindow : Window, IComponentConnector
 	{
 		if (IsLoaded)
 		{
-			((DispatcherObject)this).Dispatcher.BeginInvoke((Delegate)(Action)(() =>
+			Dispatcher.BeginInvoke((Action)(() =>
 			{
 				RefreshGeneral();
 				HotkeyStatusText.Text = _controller.HotkeyStatus;
@@ -256,7 +258,7 @@ public partial class SettingsWindow : Window, IComponentConnector
 	{
 		if (IsLoaded)
 		{
-			((DispatcherObject)this).Dispatcher.BeginInvoke((Delegate)(Action)(() =>
+			Dispatcher.BeginInvoke((Action)(() =>
 			{
 				FillHotkeyFields();
 				FillPanelCareFields();
@@ -765,7 +767,6 @@ public partial class SettingsWindow : Window, IComponentConnector
 
 	private static ImageSource? TryGetProcessIcon(string path)
 	{
-		//IL_0039: Unknown result type (might be due to invalid IL or missing references)
 		if (string.IsNullOrWhiteSpace(path))
 		{
 			return null;
@@ -782,9 +783,9 @@ public partial class SettingsWindow : Window, IComponentConnector
 				return null;
 			}
 			BitmapSource bitmapSource = Imaging.CreateBitmapSourceFromHIcon(icon.Handle, new Int32Rect(0, 0, icon.Width, icon.Height), BitmapSizeOptions.FromEmptyOptions());
-			if (((Freezable)bitmapSource).CanFreeze)
+			if (bitmapSource.CanFreeze)
 			{
-				((Freezable)bitmapSource).Freeze();
+				bitmapSource.Freeze();
 			}
 			return bitmapSource;
 		}

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -6,7 +6,7 @@ using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
-using System.Windows.Forms;
+using System.Windows.Controls;
 using System.Windows.Threading;
 using Microsoft.Win32;
 using OledSaver.App.Services;
@@ -55,11 +55,15 @@ public partial class App : System.Windows.Application
 
 	private TrayVisualState _trayState;
 
-	private NotifyIcon? _tray;
+	private TrayIconHost? _tray;
 
-	private ContextMenuStrip? _trayMenu;
+	private ContextMenu? _trayMenu;
 
-	private ToolStripMenuItem? _pauseMenuItem;
+	private MenuItem? _pauseMenuItem;
+
+	private nint _trayIconHandle;
+
+	private Window? _trayMenuWindow;
 
 	private DispatcherTimer? _displayChangeTimer;
 
@@ -220,7 +224,7 @@ public partial class App : System.Windows.Application
 							IOledSaverController? controller = _controller;
 							if (controller != null && controller.Settings.BreakRemindersEnabled)
 							{
-								ShowTrayBalloon("Look about 20 feet away for 20 seconds.", ToolTipIcon.Info);
+								ShowTrayBalloon("Look about 20 feet away for 20 seconds.", TrayBalloonKind.Info);
 							}
 						};
 					}
@@ -253,7 +257,7 @@ public partial class App : System.Windows.Application
 			};
 			_controller.UserMessage += (object? _, string message) =>
 			{
-				ShowTrayBalloon(message, ToolTipIcon.Warning);
+				ShowTrayBalloon(message, TrayBalloonKind.Warning);
 			};
 			_controller.OsdRequested += (object? _, string text) =>
 			{
@@ -262,7 +266,7 @@ public partial class App : System.Windows.Application
 			_controller.CareReminder += (object? _, string message) =>
 			{
 				CrashLog.Breadcrumb("Care reminder: " + message);
-				ShowTrayBalloon(message, ToolTipIcon.Info);
+				ShowTrayBalloon(message, TrayBalloonKind.Info);
 			};
 			_controller.Initialize();
 			CrashLog.Breadcrumb("Controller initialized (" + Enumerable.Count(_controller.Displays) + " display(s))");
@@ -280,7 +284,7 @@ public partial class App : System.Windows.Application
 			UpdateTrayState(null, EventArgs.Empty);
 			foreach (string startupMessage in _startupMessages)
 			{
-				ShowTrayBalloon(startupMessage, ToolTipIcon.Info);
+				ShowTrayBalloon(startupMessage, TrayBalloonKind.Info);
 			}
 			((DispatcherObject)this).Dispatcher.BeginInvoke((DispatcherPriority)2, (Delegate)(Action)(() =>
 			{
@@ -373,70 +377,82 @@ public partial class App : System.Windows.Application
 
 	private void CreateTray()
 	{
-		_trayMenu = new ContextMenuStrip();
-		_trayMenu.Renderer = new ToolStripProfessionalRenderer();
-		ToolStripMenuItem value = new ToolStripMenuItem("Open panel", null, (object? _, EventArgs _) =>
+		_trayMenuWindow = new Window
 		{
-			ShowQuickPanel();
-		});
-		ToolStripMenuItem value2 = new ToolStripMenuItem("Start screensaver", null, (object? _, EventArgs _) =>
+			Width = 0,
+			Height = 0,
+			WindowStyle = WindowStyle.None,
+			ShowInTaskbar = false,
+			ShowActivated = false,
+			AllowsTransparency = true,
+			Background = System.Windows.Media.Brushes.Transparent,
+			Left = -10000,
+			Top = -10000
+		};
+		_trayMenuWindow.Show();
+
+		_trayMenu = new ContextMenu();
+		MenuItem openItem = new MenuItem { Header = "Open panel" };
+		openItem.Click += (_, _) => ShowQuickPanel();
+		MenuItem screensaverItem = new MenuItem { Header = "Start screensaver" };
+		screensaverItem.Click += (_, _) =>
 		{
 			CrashLog.Breadcrumb("Screensaver start requested");
 			_controller?.StartScreensaver();
-		});
-		ToolStripMenuItem value3 = new ToolStripMenuItem("Reset all dimming", null, (object? _, EventArgs _) =>
-		{
-			CrashLog.Breadcrumb("Reset all dimming requested");
-			_controller?.ResetAllDimming();
-		});
-		_pauseMenuItem = new ToolStripMenuItem("Pause dimming", null, (object? _, EventArgs _) =>
+		};
+		_pauseMenuItem = new MenuItem { Header = "Pause dimming" };
+		_pauseMenuItem.Click += (_, _) =>
 		{
 			if (_controller != null)
 			{
 				_controller.SetPaused(!_controller.IsPaused);
 			}
-		});
-		ToolStripMenuItem value4 = new ToolStripMenuItem("Settings...", null, (object? _, EventArgs _) =>
+		};
+		MenuItem resetItem = new MenuItem { Header = "Reset all dimming" };
+		resetItem.Click += (_, _) =>
 		{
-			OpenSettings(SettingsPage.General);
-		});
-		ToolStripMenuItem value5 = new ToolStripMenuItem("About", null, (object? _, EventArgs _) =>
-		{
-			OpenSettings(SettingsPage.About);
-		});
-		ToolStripMenuItem value6 = new ToolStripMenuItem("Exit", null, (object? _, EventArgs _) =>
-		{
-			RequestExit();
-		});
-		_trayMenu.Items.Add(value);
-		_trayMenu.Items.Add(new ToolStripSeparator());
-		_trayMenu.Items.Add(value2);
-		_trayMenu.Items.Add(new ToolStripSeparator());
+			CrashLog.Breadcrumb("Reset all dimming requested");
+			_controller?.ResetAllDimming();
+		};
+		MenuItem settingsItem = new MenuItem { Header = "Settings..." };
+		settingsItem.Click += (_, _) => OpenSettings(SettingsPage.General);
+		MenuItem aboutItem = new MenuItem { Header = "About" };
+		aboutItem.Click += (_, _) => OpenSettings(SettingsPage.About);
+		MenuItem exitItem = new MenuItem { Header = "Exit" };
+		exitItem.Click += (_, _) => RequestExit();
+
+		_trayMenu.Items.Add(openItem);
+		_trayMenu.Items.Add(new Separator());
+		_trayMenu.Items.Add(screensaverItem);
+		_trayMenu.Items.Add(new Separator());
 		_trayMenu.Items.Add(_pauseMenuItem);
-		_trayMenu.Items.Add(value3);
-		_trayMenu.Items.Add(new ToolStripSeparator());
-		_trayMenu.Items.Add(value4);
-		_trayMenu.Items.Add(value5);
-		_trayMenu.Items.Add(new ToolStripSeparator());
-		_trayMenu.Items.Add(value6);
-		_tray = new NotifyIcon
+		_trayMenu.Items.Add(resetItem);
+		_trayMenu.Items.Add(new Separator());
+		_trayMenu.Items.Add(settingsItem);
+		_trayMenu.Items.Add(aboutItem);
+		_trayMenu.Items.Add(new Separator());
+		_trayMenu.Items.Add(exitItem);
+
+		_tray = new TrayIconHost();
+		_trayIconHandle = TrayIconFactory.Create(TrayVisualState.Active);
+		_tray.SetIcon(_trayIconHandle);
+		_tray.SetTooltip("OLED Saver");
+		_tray.LeftClick += () => ((DispatcherObject)this).Dispatcher.BeginInvoke((Action)ShowQuickPanel);
+		_tray.DoubleClick += () => ((DispatcherObject)this).Dispatcher.BeginInvoke((Action)ShowQuickPanel);
+		_tray.ContextMenuRequested += (x, y) => ((DispatcherObject)this).Dispatcher.BeginInvoke((Action)(() => ShowTrayMenu(x, y)));
+		_tray.BalloonClicked += () => ((DispatcherObject)this).Dispatcher.BeginInvoke((Action)ShowQuickPanel);
+	}
+
+	private void ShowTrayMenu(int x, int y)
+	{
+		if (_trayMenu == null)
 		{
-			Icon = TrayIconFactory.Create(TrayVisualState.Active),
-			Text = "OLED Saver",
-			Visible = true,
-			ContextMenuStrip = _trayMenu
-		};
-		_tray.MouseClick += (object? _, MouseEventArgs e) =>
-		{
-			if (e.Button == MouseButtons.Left)
-			{
-				ShowQuickPanel();
-			}
-		};
-		_tray.DoubleClick += (object? _, EventArgs _) =>
-		{
-			ShowQuickPanel();
-		};
+			return;
+		}
+		SetForegroundWindow(_tray?.WindowHandle ?? 0);
+		_trayMenu.PlacementTarget = _trayMenuWindow;
+		_trayMenu.Placement = System.Windows.Controls.Primitives.PlacementMode.MousePoint;
+		_trayMenu.IsOpen = true;
 	}
 
 	private void ControllerStateChanged(object? sender, EventArgs e)
@@ -495,9 +511,14 @@ public partial class App : System.Windows.Application
 				trayVisualState = (isPaused ? TrayVisualState.Paused : (flag2 ? TrayVisualState.Dimmed : (flag3 ? TrayVisualState.Hdr : TrayVisualState.Active)));
 			}
 			trayState = trayVisualState;
-			_tray.Icon?.Dispose();
-			_tray.Icon = TrayIconFactory.Create(_trayState);
-			NotifyIcon? tray = _tray;
+			nint newIcon = TrayIconFactory.Create(_trayState);
+			nint oldIcon = _trayIconHandle;
+			_trayIconHandle = newIcon;
+			_tray.SetIcon(newIcon);
+			if (oldIcon != 0)
+			{
+				TrayIconFactory.Destroy(oldIcon);
+			}
 			string text;
 			if (_controller.IsPaused)
 			{
@@ -515,10 +536,10 @@ public partial class App : System.Windows.Application
 			{
 				text = (flag3 ? "OLED Saver - HDR" : "OLED Saver - active");
 			}
-			tray.Text = text;
+			_tray.SetTooltip(text);
 			if (_pauseMenuItem != null)
 			{
-				_pauseMenuItem.Text = (_controller.IsPaused ? "Resume dimming" : "Pause dimming");
+				_pauseMenuItem.Header = (_controller.IsPaused ? "Resume dimming" : "Pause dimming");
 			}
 			if (_osdWindow == null)
 			{
@@ -629,7 +650,7 @@ public partial class App : System.Windows.Application
 		}), Array.Empty<object>());
 	}
 
-	private void ShowTrayBalloon(string message, ToolTipIcon icon)
+	private void ShowTrayBalloon(string message, TrayBalloonKind kind)
 	{
 		if (string.IsNullOrWhiteSpace(message) || _tray == null)
 		{
@@ -637,7 +658,7 @@ public partial class App : System.Windows.Application
 		}
 		try
 		{
-			_tray.ShowBalloonTip(4000, "OLED Saver", message, icon);
+			_tray.ShowBalloon("OLED Saver", message, kind);
 		}
 		catch
 		{
@@ -664,6 +685,13 @@ public partial class App : System.Windows.Application
 		{
 			_tray?.Dispose();
 			_tray = null;
+			if (_trayIconHandle != 0)
+			{
+				TrayIconFactory.Destroy(_trayIconHandle);
+				_trayIconHandle = 0;
+			}
+			_trayMenuWindow?.Close();
+			_trayMenuWindow = null;
 			_quickPanel?.Close();
 			_settingsWindow?.Close();
 			_identifyWindow?.Close();
@@ -778,6 +806,25 @@ public partial class App : System.Windows.Application
 		}
 		try
 		{
+			if (_trayIconHandle != 0)
+			{
+				TrayIconFactory.Destroy(_trayIconHandle);
+				_trayIconHandle = 0;
+			}
+		}
+		catch
+		{
+		}
+		try
+		{
+			_trayMenuWindow?.Close();
+			_trayMenuWindow = null;
+		}
+		catch
+		{
+		}
+		try
+		{
 			_showEvent?.Set();
 			_showThread?.Join(TimeSpan.FromSeconds(1L));
 		}
@@ -804,4 +851,9 @@ public partial class App : System.Windows.Application
 
 	[DllImport("user32.dll", SetLastError = true)]
 	private static extern bool SetProcessDpiAwarenessContext(nint value);
+
+	[DllImport("user32.dll")]
+	[return: MarshalAs(UnmanagedType.Bool)]
+	private static extern bool SetForegroundWindow(nint hWnd);
 }
+

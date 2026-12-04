@@ -436,6 +436,68 @@ internal static class NativeMethods
 
 	[DllImport("gdi32.dll")]
 	public static extern nint GetStockObject(int i);
+
+	[StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+	public struct NOTIFYICONDATAW
+	{
+		public uint cbSize;
+		public nint hWnd;
+		public uint uID;
+		public uint uFlags;
+		public uint uCallbackMessage;
+		public nint hIcon;
+		[MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)]
+		public string szTip;
+		public uint dwState;
+		public uint dwStateMask;
+		[MarshalAs(UnmanagedType.ByValTStr, SizeConst = 256)]
+		public string szInfo;
+		public uint uVersion; // union with uTimeout
+		[MarshalAs(UnmanagedType.ByValTStr, SizeConst = 64)]
+		public string szInfoTitle;
+		public uint dwInfoFlags;
+		public Guid guidItem;
+		public nint hBalloonIcon;
+	}
+
+	public const uint NIM_ADD = 0;
+	public const uint NIM_MODIFY = 1;
+	public const uint NIM_DELETE = 2;
+	public const uint NIM_SETVERSION = 4;
+
+	public const uint NIF_MESSAGE = 0x00000001;
+	public const uint NIF_ICON = 0x00000002;
+	public const uint NIF_TIP = 0x00000004;
+	public const uint NIF_INFO = 0x00000010;
+	public const uint NIF_SHOWTIP = 0x00000080;
+
+	public const uint NIIF_NONE = 0x00000000;
+	public const uint NIIF_INFO = 0x00000001;
+	public const uint NIIF_WARNING = 0x00000002;
+	public const uint NIIF_ERROR = 0x00000003;
+
+	public const uint NOTIFYICON_VERSION_4 = 4;
+
+	public const uint WM_DESTROY = 0x0002;
+	public const uint WM_LBUTTONUP = 0x0202;
+	public const uint WM_LBUTTONDBLCLK = 0x0203;
+	public const uint WM_RBUTTONUP = 0x0205;
+	public const uint WM_CONTEXTMENU = 0x007B;
+
+	public const uint NIN_SELECT = 0x0400;
+	public const uint NIN_KEYSELECT = 0x0401;
+	public const uint NIN_BALLOONUSERCLICK = 0x0405;
+
+	[DllImport("shell32.dll", CharSet = CharSet.Unicode)]
+	[return: MarshalAs(UnmanagedType.Bool)]
+	public static extern bool Shell_NotifyIcon(uint dwMessage, ref NOTIFYICONDATAW lpData);
+
+	[DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+	public static extern uint RegisterWindowMessage(string lpString);
+
+	[DllImport("user32.dll")]
+	[return: MarshalAs(UnmanagedType.Bool)]
+	public static extern bool SetForegroundWindow(nint hWnd);
 }
 
 #pragma warning restore CS0649
