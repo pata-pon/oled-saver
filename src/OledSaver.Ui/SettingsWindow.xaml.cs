@@ -47,6 +47,8 @@ public partial class SettingsWindow : Window
 
 	private int _suppressCount;
 
+	private bool _scheduleDirty;
+
 	private string _displaySignature = string.Empty;
 
 	private readonly List<DisplayCard> _cards = new List<DisplayCard>();
@@ -250,6 +252,11 @@ public partial class SettingsWindow : Window
 				RefreshGeneral();
 				HotkeyStatusText.Text = _controller.HotkeyStatus;
 				BuildDisplayCardsIfNeeded();
+				RefreshScreensaverEligibility();
+				if (!_scheduleDirty)
+				{
+					RefreshScheduleStatus(_controller.Settings.Schedule);
+				}
 			}), Array.Empty<object>());
 		}
 	}
@@ -263,6 +270,11 @@ public partial class SettingsWindow : Window
 				FillHotkeyFields();
 				FillPanelCareFields();
 				RefreshAll();
+				RefreshScreensaverEligibility();
+				if (!_scheduleDirty)
+				{
+					FillScheduleFields();
+				}
 			}), Array.Empty<object>());
 		}
 	}
@@ -469,16 +481,79 @@ public partial class SettingsWindow : Window
 
 	private void FillScheduleFields()
 	{
-		ScheduleEnabledCheck.IsChecked = _controller.Settings.Schedule.Enabled;
-		ScheduleModeBox.SelectedIndex = (string.Equals(_controller.Settings.Schedule.Mode, "sunset", StringComparison.OrdinalIgnoreCase) ? 1 : 0);
-		ScheduleStartBox.Text = _controller.Settings.Schedule.StartTime;
-		ScheduleEndBox.Text = _controller.Settings.Schedule.EndTime;
-		ScheduleTransitionBox.Text = _controller.Settings.Schedule.TransitionMinutes.ToString();
-		ScheduleLevelBox.Text = _controller.Settings.Schedule.LevelPercent.ToString();
-		ScheduleLatitudeBox.Text = _controller.Settings.Schedule.Latitude.ToString("0.##");
-		ScheduleLongitudeBox.Text = _controller.Settings.Schedule.Longitude.ToString("0.##");
-		ScheduleWarmthCheck.IsChecked = _controller.Settings.Schedule.WarmthEnabled;
-		ScheduleWarmthKBox.Text = _controller.Settings.Schedule.WarmthK.ToString();
+		_suppressCount++;
+		try
+		{
+			_scheduleDirty = false;
+			ScheduleEnabledCheck.IsChecked = _controller.Settings.Schedule.Enabled;
+			ScheduleModeBox.SelectedIndex = (string.Equals(_controller.Settings.Schedule.Mode, "sunset", StringComparison.OrdinalIgnoreCase) ? 1 : 0);
+			ScheduleStartBox.Text = _controller.Settings.Schedule.StartTime;
+			ScheduleEndBox.Text = _controller.Settings.Schedule.EndTime;
+			ScheduleTransitionBox.Text = _controller.Settings.Schedule.TransitionMinutes.ToString();
+			ScheduleLevelBox.Text = _controller.Settings.Schedule.LevelPercent.ToString();
+			ScheduleLatitudeBox.Text = _controller.Settings.Schedule.Latitude.ToString("0.##");
+			ScheduleLongitudeBox.Text = _controller.Settings.Schedule.Longitude.ToString("0.##");
+			ScheduleWarmthCheck.IsChecked = _controller.Settings.Schedule.WarmthEnabled;
+			ScheduleWarmthKBox.Text = _controller.Settings.Schedule.WarmthK.ToString();
+		}
+		finally
+		{
+			_suppressCount--;
+		}
+		RefreshScheduleStatus(_controller.Settings.Schedule);
+	}
+
+	private ScheduleSettings ReadScheduleDraft()
+	{
+		if (!int.TryParse(ScheduleTransitionBox.Text, out int transition))
+		{
+			transition = 45;
+		}
+		if (!int.TryParse(ScheduleLevelBox.Text, out int level))
+		{
+			level = 80;
+		}
+		if (!double.TryParse(ScheduleLatitudeBox.Text, out double latitude))
+		{
+			latitude = 40.0;
+		}
+		if (!double.TryParse(ScheduleLongitudeBox.Text, out double longitude))
+		{
+			longitude = -74.0;
+		}
+
+		return new ScheduleSettings
+		{
+			Enabled = ScheduleEnabledCheck.IsChecked == true,
+			Mode = ((ScheduleModeBox.SelectedItem as ComboBoxItem)?.Tag as string) ?? "fixed",
+			StartTime = ScheduleStartBox.Text.Trim(),
+			EndTime = ScheduleEndBox.Text.Trim(),
+			TransitionMinutes = Math.Clamp(transition, 0, 180),
+			LevelPercent = Math.Clamp(level, 0, 100),
+			Latitude = latitude,
+			Longitude = longitude,
+			WarmthEnabled = ScheduleWarmthCheck.IsChecked == true,
+			WarmthK = int.TryParse(ScheduleWarmthKBox.Text, out int warmthK) ? warmthK : 3000
+		};
+	}
+
+	private void ScheduleDraft_Changed(object sender, RoutedEventArgs e)
+	{
+		if (_ready && _suppressCount <= 0)
+		{
+			_scheduleDirty = true;
+			RefreshScheduleStatus(ReadScheduleDraft());
+		}
+	}
+
+	private void RefreshScheduleStatus(ScheduleSettings schedule)
+	{
+		SchedulePreview preview = SchedulePlanner.Describe(schedule, DateTime.Now);
+		if (!string.Equals(ScheduleStatusText.Text, preview.Summary, StringComparison.Ordinal))
+		{
+			ScheduleStatusText.Text = preview.Summary;
+			AutomationProperties.SetName(ScheduleStatusText, "Schedule status: " + preview.Summary);
+		}
 	}
 
 	private void FillScreensaverFields()
@@ -526,6 +601,54 @@ public partial class SettingsWindow : Window
 		finally
 		{
 			_suppressCount--;
+		}
+		RefreshScreensaverEligibility();
+	}
+
+	private void RefreshScreensaverEligibility()
+	{
+		if (ScreensaverEligibilityText == null)
+		{
+			return;
+		}
+
+		List<DisplayState> candidates;
+		List<string> selected = _controller.Settings.Screensaver.DisplayIds;
+		if (selected == null || selected.Count == 0)
+		{
+			candidates = _controller.Displays.ToList();
+		}
+		else
+		{
+			candidates = _controller.Displays
+				.Where((DisplayState display) => selected.Contains(display.Id, StringComparer.OrdinalIgnoreCase))
+				.ToList();
+		}
+
+		int eligible = candidates.Count((DisplayState display) => display.Enabled && display.Mode == DisplayMode.Overlay);
+		string text;
+		if (_controller.Displays.Count == 0)
+		{
+			text = "No displays detected.";
+		}
+		else if (eligible > 0)
+		{
+			text = eligible.ToString() + (eligible == 1 ? " eligible Overlay display ready." : " eligible Overlay displays ready.")
+				+ " Displays in Hardware or Gamma mode are skipped.";
+		}
+		else if (selected != null && selected.Count > 0)
+		{
+			text = "None of the selected displays are in Overlay mode. Change a display's dimming mode to Overlay to use the screensaver.";
+		}
+		else
+		{
+			text = "No eligible displays. Change a display's dimming mode to Overlay to use the screensaver.";
+		}
+
+		if (!string.Equals(ScreensaverEligibilityText.Text, text, StringComparison.Ordinal))
+		{
+			ScreensaverEligibilityText.Text = text;
+			AutomationProperties.SetName(ScreensaverEligibilityText, "Screensaver eligibility: " + text);
 		}
 	}
 
@@ -607,36 +730,7 @@ public partial class SettingsWindow : Window
 
 	private void ApplySchedule_Click(object sender, RoutedEventArgs e)
 	{
-		if (!int.TryParse(ScheduleTransitionBox.Text, out var result))
-		{
-			result = 45;
-		}
-		if (!int.TryParse(ScheduleLevelBox.Text, out var result2))
-		{
-			result2 = 80;
-		}
-		if (!double.TryParse(ScheduleLatitudeBox.Text, out var result3))
-		{
-			result3 = 40.0;
-		}
-		if (!double.TryParse(ScheduleLongitudeBox.Text, out var result4))
-		{
-			result4 = -74.0;
-		}
-		ScheduleSettings scheduleSettings = new ScheduleSettings
-		{
-			Enabled = (ScheduleEnabledCheck.IsChecked == true),
-			Mode = (((ScheduleModeBox.SelectedItem as ComboBoxItem)?.Tag as string) ?? "fixed"),
-			StartTime = ScheduleStartBox.Text.Trim(),
-			EndTime = ScheduleEndBox.Text.Trim(),
-			TransitionMinutes = Math.Clamp(result, 0, 180),
-			LevelPercent = Math.Clamp(result2, 0, 100),
-			Latitude = result3,
-			Longitude = result4,
-			WarmthEnabled = (ScheduleWarmthCheck.IsChecked == true),
-			WarmthK = (int.TryParse(ScheduleWarmthKBox.Text, out var result5) ? result5 : 3000)
-		};
-		_controller.SetScheduleSettings(scheduleSettings);
+		_controller.SetScheduleSettings(ReadScheduleDraft());
 		FillScheduleFields();
 	}
 

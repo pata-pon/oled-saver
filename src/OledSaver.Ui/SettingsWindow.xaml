@@ -134,8 +134,8 @@
           <TextBlock Text="Schedule and sunset" Style="{StaticResource HeadingTextStyle}" FontSize="20" Margin="0,0,0,14" />
           <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,16">
             <StackPanel>
-              <CheckBox Name="ScheduleEnabledCheck" Content="Enable schedule" Margin="0,0,0,8" />
-              <ComboBox Name="ScheduleModeBox" Width="140" HorizontalAlignment="Left" Margin="0,0,0,8" AutomationProperties.Name="Schedule mode">
+              <CheckBox Name="ScheduleEnabledCheck" Content="Enable schedule" Margin="0,0,0,8" Checked="ScheduleDraft_Changed" Unchecked="ScheduleDraft_Changed" />
+              <ComboBox Name="ScheduleModeBox" Width="140" HorizontalAlignment="Left" Margin="0,0,0,8" AutomationProperties.Name="Schedule mode" SelectionChanged="ScheduleDraft_Changed">
                 <ComboBoxItem Content="Fixed" Tag="fixed" IsSelected="True" />
                 <ComboBoxItem Content="Sunset/sunrise" Tag="sunset" />
               </ComboBox>
@@ -145,7 +145,7 @@
                   <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
                 <TextBlock Text="Start time (24h)" Style="{StaticResource CaptionTextStyle}" />
-                <TextBox Name="ScheduleStartBox" Grid.Column="1" Width="100" HorizontalAlignment="Left" AutomationProperties.Name="Schedule start time" />
+                <TextBox Name="ScheduleStartBox" Grid.Column="1" Width="100" HorizontalAlignment="Left" AutomationProperties.Name="Schedule start time" TextChanged="ScheduleDraft_Changed" />
               </Grid>
               <Grid Margin="0,0,0,6">
                 <Grid.ColumnDefinitions>
@@ -153,7 +153,7 @@
                   <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
                 <TextBlock Text="End time (24h)" Style="{StaticResource CaptionTextStyle}" />
-                <TextBox Name="ScheduleEndBox" Grid.Column="1" Width="100" HorizontalAlignment="Left" AutomationProperties.Name="Schedule end time" />
+                <TextBox Name="ScheduleEndBox" Grid.Column="1" Width="100" HorizontalAlignment="Left" AutomationProperties.Name="Schedule end time" TextChanged="ScheduleDraft_Changed" />
               </Grid>
               <Grid Margin="0,0,0,6">
                 <Grid.ColumnDefinitions>
@@ -161,7 +161,7 @@
                   <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
                 <TextBlock Text="Transition minutes" Style="{StaticResource CaptionTextStyle}" />
-                <TextBox Name="ScheduleTransitionBox" Grid.Column="1" Width="100" HorizontalAlignment="Left" AutomationProperties.Name="Schedule transition minutes" />
+                <TextBox Name="ScheduleTransitionBox" Grid.Column="1" Width="100" HorizontalAlignment="Left" AutomationProperties.Name="Schedule transition minutes" TextChanged="ScheduleDraft_Changed" />
               </Grid>
               <Grid Margin="0,0,0,6">
                 <Grid.ColumnDefinitions>
@@ -169,7 +169,7 @@
                   <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
                 <TextBlock Text="Level percent" Style="{StaticResource CaptionTextStyle}" />
-                <TextBox Name="ScheduleLevelBox" Grid.Column="1" Width="100" HorizontalAlignment="Left" AutomationProperties.Name="Schedule dimming level percent" />
+                <TextBox Name="ScheduleLevelBox" Grid.Column="1" Width="100" HorizontalAlignment="Left" AutomationProperties.Name="Schedule dimming level percent" TextChanged="ScheduleDraft_Changed" />
               </Grid>
               <Grid Margin="0,0,0,6">
                 <Grid.ColumnDefinitions>
@@ -177,7 +177,7 @@
                   <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
                 <TextBlock Text="Latitude" Style="{StaticResource CaptionTextStyle}" />
-                <TextBox Name="ScheduleLatitudeBox" Grid.Column="1" Width="100" HorizontalAlignment="Left" AutomationProperties.Name="Schedule latitude" />
+                <TextBox Name="ScheduleLatitudeBox" Grid.Column="1" Width="100" HorizontalAlignment="Left" AutomationProperties.Name="Schedule latitude" TextChanged="ScheduleDraft_Changed" />
               </Grid>
               <Grid Margin="0,0,0,12">
                 <Grid.ColumnDefinitions>
@@ -185,18 +185,19 @@
                   <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
                 <TextBlock Text="Longitude" Style="{StaticResource CaptionTextStyle}" />
-                <TextBox Name="ScheduleLongitudeBox" Grid.Column="1" Width="100" HorizontalAlignment="Left" AutomationProperties.Name="Schedule longitude" />
+                <TextBox Name="ScheduleLongitudeBox" Grid.Column="1" Width="100" HorizontalAlignment="Left" AutomationProperties.Name="Schedule longitude" TextChanged="ScheduleDraft_Changed" />
               </Grid>
-              <CheckBox Name="ScheduleWarmthCheck" Content="Apply warm color at night" Margin="0,0,0,8" />
+              <CheckBox Name="ScheduleWarmthCheck" Content="Apply warm color at night" Margin="0,0,0,8" Checked="ScheduleDraft_Changed" Unchecked="ScheduleDraft_Changed" />
               <Grid Margin="0,0,0,12">
                 <Grid.ColumnDefinitions>
                   <ColumnDefinition Width="150" />
                   <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
                 <TextBlock Text="Warm color K" Style="{StaticResource CaptionTextStyle}" />
-                <TextBox Name="ScheduleWarmthKBox" Grid.Column="1" Width="100" HorizontalAlignment="Left" AutomationProperties.Name="Warm color temperature in Kelvin" />
+                <TextBox Name="ScheduleWarmthKBox" Grid.Column="1" Width="100" HorizontalAlignment="Left" AutomationProperties.Name="Warm color temperature in Kelvin" TextChanged="ScheduleDraft_Changed" />
               </Grid>
               <Button Name="ApplyScheduleButton" Content="Apply schedule" Style="{StaticResource PrimaryButtonStyle}" Click="ApplySchedule_Click" />
+              <TextBlock Name="ScheduleStatusText" Style="{StaticResource CaptionTextStyle}" Margin="0,10,0,0" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
             </StackPanel>
           </Border>
         </StackPanel>
@@ -394,6 +395,7 @@
                 </ItemsControl.ItemTemplate>
               </ListBox>
               <TextBlock Style="{StaticResource CaptionTextStyle}" Margin="0,8,0,0" Text="None selected applies to all eligible Overlay displays." />
+              <TextBlock Name="ScreensaverEligibilityText" Style="{StaticResource CaptionTextStyle}" Margin="0,4,0,0" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
             </StackPanel>
           </Border>
           <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,16">

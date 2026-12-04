@@ -1241,7 +1241,7 @@ public sealed class OledSaverController : IOledSaverController, IDisposable
 		int num = Math.Max(0, state.ExtraDimPercent);
 		if (_scheduleActive && _settings.Schedule.Enabled)
 		{
-			num = Math.Max(num, Math.Clamp(_settings.Schedule.LevelPercent, 0, 100));
+			num = Math.Max(num, GetScheduleTargetLevel());
 		}
 		if (_settings.IdleDim.Enabled && _idleDimActive)
 		{
@@ -1252,118 +1252,12 @@ public sealed class OledSaverController : IOledSaverController, IDisposable
 
 	private int GetScheduleTargetLevel()
 	{
-		ScheduleSettings schedule = _settings.Schedule;
-		if (!schedule.Enabled)
-		{
-			return 0;
-		}
-		DateTime now = DateTime.Now;
-		double num = Math.Clamp(schedule.LevelPercent, 0.0, 100.0);
-		double num2 = Math.Max(1, schedule.TransitionMinutes);
-		if (string.Equals(schedule.Mode, "sunset", StringComparison.OrdinalIgnoreCase))
-		{
-			var (dateTime, dateTime2) = CalculateSunriseSunset(now.Date, schedule.Latitude, schedule.Longitude);
-			if (dateTime >= dateTime2)
-			{
-				return 0;
-			}
-			if (now >= dateTime2 || now <= dateTime)
-			{
-				double value = ((now >= dateTime2) ? (now - dateTime2).TotalMinutes : (now - dateTime).TotalMinutes);
-				return (int)Math.Round(Math.Clamp(num, 0.0, 100.0) * Math.Clamp(Math.Abs(value), 0.0, num2) / num2);
-			}
-			return (int)Math.Round(num);
-		}
-		TimeSpan? timeSpan = ParseTime(schedule.StartTime);
-		TimeSpan? timeSpan2 = ParseTime(schedule.EndTime);
-		if (!timeSpan.HasValue || !timeSpan2.HasValue)
-		{
-			return 0;
-		}
-		TimeSpan timeOfDay = now.TimeOfDay;
-		if (!((!(timeSpan <= timeSpan2)) ? (timeOfDay >= timeSpan.Value || timeOfDay <= timeSpan2.Value) : (timeOfDay >= timeSpan.Value && timeOfDay <= timeSpan2.Value)))
-		{
-			return 0;
-		}
-		double num3 = (timeOfDay - timeSpan.Value).TotalMinutes;
-		TimeSpan? timeSpan3 = timeSpan;
-		TimeSpan? timeSpan4 = timeSpan2;
-		if ((timeSpan3.HasValue & timeSpan4.HasValue) && timeSpan3.GetValueOrDefault() <= timeSpan4.GetValueOrDefault() && num3 < 0.0)
-		{
-			num3 += 1440.0;
-		}
-		double num4 = (timeSpan2.Value - timeOfDay).TotalMinutes;
-		timeSpan4 = timeSpan;
-		timeSpan3 = timeSpan2;
-		if ((timeSpan4.HasValue & timeSpan3.HasValue) && timeSpan4.GetValueOrDefault() <= timeSpan3.GetValueOrDefault() && num4 < 0.0)
-		{
-			num4 += 1440.0;
-		}
-		double num5 = 1.0;
-		if (num3 < num2)
-		{
-			num5 = Math.Clamp(num3, 0.0, num2) / num2;
-		}
-		else if (num4 < num2)
-		{
-			num5 = Math.Clamp(num4, 0.0, num2) / num2;
-		}
-		return (int)Math.Round(num * num5);
-	}
-
-	private static (DateTime sunrise, DateTime sunset) CalculateSunriseSunset(DateTime date, double latitude, double longitude)
-	{
-		int dayOfYear = date.DayOfYear;
-		double num = Math.PI / 180.0;
-		double num2 = Math.PI * 2.0 / 365.0 * ((double)(dayOfYear - 1) + 0.5);
-		double num3 = (0.006918 - 0.399912 * Math.Cos(num2) + 0.070257 * Math.Sin(num2) - 0.006758 * Math.Cos(2.0 * num2) + 0.000907 * Math.Sin(2.0 * num2) - 0.002697 * Math.Cos(3.0 * num2) + 0.00148 * Math.Sin(3.0 * num2)) * num;
-		double value = 720.0 - 4.0 * longitude - 180.0 / Math.PI * Math.Acos(Math.Clamp((0.0 - Math.Sin(90.833 * num) - Math.Sin(latitude * num) * Math.Sin(num3)) / (Math.Cos(latitude * num) * Math.Cos(num3)), -1.0, 1.0)) * 4.0;
-		double value2 = 720.0 - 4.0 * longitude + 180.0 / Math.PI * Math.Acos(Math.Clamp((0.0 - Math.Sin(90.833 * num) - Math.Sin(latitude * num) * Math.Sin(num3)) / (Math.Cos(latitude * num) * Math.Cos(num3)), -1.0, 1.0)) * 4.0;
-		try
-		{
-			return (sunrise: DateTime.SpecifyKind(date.Date, DateTimeKind.Utc).AddMinutes(value).ToLocalTime(), sunset: DateTime.SpecifyKind(date.Date, DateTimeKind.Utc).AddMinutes(value2).ToLocalTime());
-		}
-		catch
-		{
-			return (sunrise: date.AddHours(6.0), sunset: date.AddHours(18.0));
-		}
+		return SchedulePlanner.TargetPercent(_settings.Schedule, DateTime.Now);
 	}
 
 	private bool IsScheduleActive()
 	{
-		if (!_settings.Schedule.Enabled)
-		{
-			return false;
-		}
-		TimeSpan? timeSpan = ParseTime(_settings.Schedule.StartTime);
-		TimeSpan? timeSpan2 = ParseTime(_settings.Schedule.EndTime);
-		if (!timeSpan.HasValue || !timeSpan2.HasValue)
-		{
-			return false;
-		}
-		TimeSpan timeOfDay = DateTime.Now.TimeOfDay;
-		if (timeSpan <= timeSpan2)
-		{
-			if (timeOfDay >= timeSpan.Value)
-			{
-				return timeOfDay <= timeSpan2.Value;
-			}
-			return false;
-		}
-		if (!(timeOfDay >= timeSpan.Value))
-		{
-			return timeOfDay <= timeSpan2.Value;
-		}
-		return true;
-	}
-
-	private static TimeSpan? ParseTime(string? value)
-	{
-		if (TimeSpan.TryParseExact(value, "hh\\:mm", null, out var result))
-		{
-			return result;
-		}
-		return null;
+		return SchedulePlanner.IsActive(_settings.Schedule, DateTime.Now);
 	}
 
 	private static long ReadIdleSeconds()

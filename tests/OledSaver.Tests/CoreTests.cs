@@ -537,6 +537,81 @@ internal static class CoreTests
             Assert.Equal("07:05", settings.Schedule.StartTime, "valid start should normalize");
             Assert.Equal("08:06", settings.Schedule.EndTime, "valid end should normalize");
         });
+
+        yield return new TestCase("SchedulePlanner reports fixed-window state, ramps, and overnight windows", () =>
+        {
+            ScheduleSettings schedule = new()
+            {
+                Enabled = true,
+                Mode = "fixed",
+                StartTime = "23:00",
+                EndTime = "07:00",
+                TransitionMinutes = 10,
+                LevelPercent = 80
+            };
+
+            SchedulePreview midday = SchedulePlanner.Describe(schedule, new DateTime(2026, 1, 1, 12, 0, 0));
+            Assert.False(midday.IsActive, "midday should be outside the window");
+            Assert.Equal(0, midday.TargetPercent, "inactive target should be 0");
+            Assert.Equal(new DateTime(2026, 1, 1, 23, 0, 0), midday.NextChange, "next change should be the start");
+            Assert.True(midday.Summary.Contains("starts 23:00"), "summary should mention the next start");
+
+            SchedulePreview lateNight = SchedulePlanner.Describe(schedule, new DateTime(2026, 1, 1, 23, 30, 0));
+            Assert.True(lateNight.IsActive, "late night should be active");
+            Assert.Equal(80, lateNight.TargetPercent, "past the transition the full level applies");
+            Assert.Equal(new DateTime(2026, 1, 2, 7, 0, 0), lateNight.NextChange, "next change should be the end");
+
+            SchedulePreview afterMidnight = SchedulePlanner.Describe(schedule, new DateTime(2026, 1, 2, 1, 0, 0));
+            Assert.True(afterMidnight.IsActive, "overnight windows must remain active after midnight");
+            Assert.Equal(80, afterMidnight.TargetPercent, "after midnight should still apply the full level");
+            Assert.True(afterMidnight.Summary.Contains("ends 07:00"), "summary should mention the end");
+
+            SchedulePreview ending = SchedulePlanner.Describe(schedule, new DateTime(2026, 1, 2, 6, 55, 0));
+            Assert.Equal(40, ending.TargetPercent, "the closing transition should ramp the level down");
+        });
+
+        yield return new TestCase("SchedulePlanner reports sunset mode and invalid settings", () =>
+        {
+            DateTime date = new(2026, 6, 21, 0, 0, 0);
+            (DateTime sunrise, DateTime sunset) = SolarCalculator.Calculate(date, 40.0, -74.0);
+            Assert.True(sunrise < sunset, "sunrise should precede sunset");
+
+            ScheduleSettings schedule = new()
+            {
+                Enabled = true,
+                Mode = "sunset",
+                TransitionMinutes = 45,
+                LevelPercent = 80,
+                Latitude = 40.0,
+                Longitude = -74.0
+            };
+
+            SchedulePreview afterSunset = SchedulePlanner.Describe(schedule, sunset.AddMinutes(30));
+            Assert.True(afterSunset.IsActive, "after sunset should be active");
+            Assert.Equal(53, afterSunset.TargetPercent, "sunset transition should ramp up");
+            Assert.True(afterSunset.Summary.Contains("sunrise"), "next change should be sunrise");
+
+            SchedulePreview daytime = SchedulePlanner.Describe(schedule, sunrise.AddHours(1));
+            Assert.False(daytime.IsActive, "daytime should be inactive");
+            Assert.Equal(0, daytime.TargetPercent, "daytime target should be 0");
+            Assert.True(daytime.Summary.Contains("sunset"), "next change should be sunset");
+
+            schedule.Mode = "fixed";
+            schedule.StartTime = "nope";
+            SchedulePreview invalid = SchedulePlanner.Describe(schedule, date);
+            Assert.False(invalid.IsActive, "invalid times should not be active");
+            Assert.True(invalid.Summary.Contains("HH:mm"), "invalid summary should explain the format");
+
+            schedule.Enabled = false;
+            SchedulePreview disabled = SchedulePlanner.Describe(schedule, date);
+            Assert.Equal("Schedule is off.", disabled.Summary, "disabled summary");
+        });
+
+        yield return new TestCase("SolarCalculator clamps extreme latitudes instead of throwing", () =>
+        {
+            (DateTime sunrise, DateTime sunset) = SolarCalculator.Calculate(new DateTime(2026, 12, 21), 999.0, 999.0);
+            Assert.True(sunrise < sunset, "extreme inputs should return usable local times");
+        });
     }
 
     private static string CreateTempDir()
