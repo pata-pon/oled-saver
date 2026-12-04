@@ -1,0 +1,75 @@
+================================================================================
+NOTE 0002 - NATIVE TRAY, TESTS, AND RELEASE AUDIT
+================================================================================
+
+Date: 2026-12-03
+Artifact path: publish\OledSaver.exe
+Previous handoff note: docs\notes\Note_0001.txt
+
+What was done
+-------------
+- Added a dependency-free Core test harness (25 tests) covering dimming policy,
+  settings normalization, storage/backup recovery, hotkeys, panel-care
+  summaries, display state, and recovery state.
+- Migrated the tray from WinForms NotifyIcon to a native Shell_NotifyIcon host
+  with a WPF context menu. Removed the WinForms dependency.
+- Added accessibility names/labels to the display cards and info buttons.
+- Normalized the legacy "starfield" screensaver ID to "glyphRain".
+- Added build/publish scripts, README, credits, and inspiration research.
+- Ran an independent code review and a native-tray runtime QA worker in separate
+  worktrees; both used opencode/iceman-free.
+- Applied all code-review fixes:
+  - Removed orphan blackout windows when a display disappears.
+  - Hardened hardware dimming failure paths so applied mechanism/percent and
+    recovery state cannot remain stale; restores the baseline where possible.
+  - Coalesced duplicate NIN_SELECT/WM_LBUTTONUP notifications and removed the
+    duplicate double-click handler.
+- Improved published file metadata (AssemblyTitle/Description).
+- Started release audit; artifact verified as a single self-contained EXE.
+- Updated docs/REBUILD.md follow-ups (removed completed items).
+
+Verification
+------------
+- dotnet build OledSaver.slnx -c Debug: 0 warnings, 0 errors.
+- dotnet run --project tests\OledSaver.Tests -c Debug -- --windows:
+  25 passed, 0 failed.
+- Native tray QA (debug build, PID 21368):
+  - Tray HWND class OledSaver.TrayIconHost; 32x48 notification-area rect.
+  - Left click / double click showed the QuickPanel.
+  - Right-click menu order matched: Open panel, Start screensaver, Pause,
+    Reset all dimming, Settings..., About, Exit.
+  - Pause toggled to Resume and back; Reset removed the dim overlay.
+  - Settings and About opened the settings window.
+  - Exit removed the tray icon and left no OledSaver process.
+  - No new crash reports.
+- Code review build/tests also passed.
+- Release audit:
+  - Single file: publish\OledSaver.exe, 61,715,438 bytes (58.86 MB).
+  - SHA-256: 7E0BCBA3E015CC2A6193565DB22CC23025A7207673F498D27FBD0DD60FC48444
+  - Signature: NotSigned (expected; distribution still needs code signing).
+  - app.manifest: asInvoker, uiAccess=false.
+  - No WinForms/NotifyIcon references in source or published binary.
+  - Static scan found no telemetry SDK, HTTP client, or runtime URL.
+  - ProductVersion embeds the source commit; FileDescription is "OLED Saver".
+- Published EXE smoke test: launched successfully as PID 15100, stayed alive
+  12 seconds with no new crash report, then exited via the tray Exit item and
+  left zero OledSaver processes.
+
+Open items
+----------
+- Visual verification is still required by a human: tray icon/tooltip, dark
+  theme and fade, circular info buttons, OSD, balloon, and screensaver motion.
+- The screensaver only starts on displays in Overlay mode; when none qualify
+  the controller shows "No eligible displays are available for the
+  screensaver." Confirm that message is visible and understandable.
+- Code signing is still required for Smart App Control / public distribution.
+- Optional P2 ideas (profiles, diagnostics export, offline update check) were
+  intentionally not implemented in this rebuild.
+- docs/CREDITS.md provenance should be confirmed before public redistribution.
+
+Connection note for the next session
+------------------------------------
+- Branch: master. Repository: https://github.com/pata-pon/oled-saver (private).
+- Settings: %APPDATA%\OledSaver\settings.json, panelcare.json.
+- Logs/crashes: %LOCALAPPDATA%\OledSaver\logs.
+- Versions\ publishing is retired; use scripts\publish.ps1.
