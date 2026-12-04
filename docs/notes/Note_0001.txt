@@ -1,0 +1,35 @@
+================================================================================
+NOTE 0001 - REBUILD BASELINE
+================================================================================
+
+Date: 2026-12-03
+Artifact path: publish-test\OledSaver.exe
+Previous handoff note: None. Original source tree was lost; this rebuild was
+recovered from the last shipped portable executable.
+
+What was done
+-------------
+- Recovered managed assemblies from the shipped single-file bundle and
+  decompiled them with ILSpy into a compilable C#/.NET 10 WPF solution.
+- Reorganized the code into src/OledSaver.Core, src/OledSaver.Windows,
+  src/OledSaver.Ui, and src/OledSaver.App with clean SDK-style project files.
+- Recovered WPF windows/theme dictionaries and the embedded
+  monogram-extended.ttf font used by the glyph-rain screensaver.
+- Regenerated the application icon from recovered artwork
+  (assets/OledSaverPixIcon.ico).
+- Added rebuild documentation, credits, and publish/build scripts.
+- Initialized the repository for private source control.
+
+Verification
+------------
+- dotnet build OledSaver.slnx -c Debug: 0 warnings, 0 errors
+
+Open items
+----------
+- Normalize legacy settings that reference the removed "starfield" screensaver
+  pattern.
+- Consider replacing the WinForms NotifyIcon tray host with a native
+  Shell_NotifyIcon implementation.
+- Add code signing for Smart App Control / distribution compatibility.
+- Add automated tests; the shipped recovery bundle did not include test
+  assemblies.

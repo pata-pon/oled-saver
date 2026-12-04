@@ -14,7 +14,7 @@ public sealed class ScreensaverSettings
 
 	public double Density { get; set; } = 1.0;
 
-	public List<string> PatternIds { get; set; } = new List<string> { "glyphRain", "mascot", "fireflies", "aquarium" };
+	public List<string> PatternIds { get; set; } = new List<string>(ScreensaverPatterns.All);
 
 	public List<string> DisplayIds { get; set; } = new List<string>();
 }

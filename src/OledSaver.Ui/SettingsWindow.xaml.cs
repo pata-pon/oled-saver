@@ -508,10 +508,9 @@ public partial class SettingsWindow : Window, IComponentConnector
 				}
 			}
 			ScreensaverPatternListBox.Items.Clear();
-			string[] array = new string[4] { "glyphRain", "mascot", "fireflies", "aquarium" };
-			foreach (string newItem in array)
+			foreach (string patternId in ScreensaverPatterns.All)
 			{
-				ScreensaverPatternListBox.Items.Add(newItem);
+				ScreensaverPatternListBox.Items.Add(patternId);
 			}
 			ScreensaverPatternListBox.SelectedItems.Clear();
 			foreach (string patternId in screensaver.PatternIds)

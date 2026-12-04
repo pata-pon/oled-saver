@@ -180,10 +180,7 @@ public sealed class SettingsStore
 		settings.StaticCare.IdleMinutes = Math.Clamp(settings.StaticCare.IdleMinutes, 1, 240);
 		settings.StaticCare.DurationSeconds = Math.Clamp(settings.StaticCare.DurationSeconds, 5, 300);
 		settings.StaticCare.Opacity = Math.Clamp(settings.StaticCare.Opacity, 0.01, 0.3);
-		if (string.IsNullOrWhiteSpace(settings.StaticCare.Pattern))
-		{
-			settings.StaticCare.Pattern = "glyphRain";
-		}
+		settings.StaticCare.Pattern = ScreensaverPatterns.Normalize(settings.StaticCare.Pattern);
 		staticCareSettings = settings.StaticCare;
 		if (staticCareSettings.DisplayIds == null)
 		{
@@ -203,14 +200,8 @@ public sealed class SettingsStore
 		{
 			settings.PanelCare.RefreshTime = NormalizeTime(settings.PanelCare.RefreshTime, "21:00");
 		}
-		if (string.IsNullOrWhiteSpace(settings.PanelCare.RefreshPattern))
-		{
-			settings.PanelCare.RefreshPattern = "glyphRain";
-		}
-		if (settings.Screensaver.PatternIds.Count == 0)
-		{
-			settings.Screensaver.PatternIds = new ScreensaverSettings().PatternIds;
-		}
+		settings.PanelCare.RefreshPattern = ScreensaverPatterns.Normalize(settings.PanelCare.RefreshPattern);
+		settings.Screensaver.PatternIds = ScreensaverPatterns.NormalizeList(settings.Screensaver.PatternIds);
 		appSettings = settings;
 		if (appSettings.Displays == null)
 		{

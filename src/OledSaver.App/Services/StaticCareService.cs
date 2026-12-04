@@ -42,7 +42,7 @@ internal sealed class StaticCareService
 		{
 			return false;
 		}
-		string patternId = (string.IsNullOrWhiteSpace(staticCare.Pattern) ? "glyphRain" : staticCare.Pattern);
+		string patternId = ScreensaverPatterns.Normalize(staticCare.Pattern);
 		double opacity = staticCare.Opacity;
 		DateTime utcNow = DateTime.UtcNow;
 		foreach (DisplayState item in list)

@@ -1,10 +1,11 @@
 using System.Collections.Generic;
+using OledSaver.Core.Models;
 
 namespace OledSaver.Ui.Screensaver;
 
 internal static class PatternCatalog
 {
-	public static string DefaultId => "glyphRain";
+	public static string DefaultId => ScreensaverPatterns.DefaultId;
 
 	public static IReadOnlyList<ScreensaverPattern> CreateAll()
 	{

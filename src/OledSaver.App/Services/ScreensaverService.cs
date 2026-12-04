@@ -35,11 +35,7 @@ internal sealed class ScreensaverService
 		double opacity = _controller.Settings.Screensaver.Opacity;
 		double speed = _controller.Settings.Screensaver.Speed;
 		double density = _controller.Settings.Screensaver.Density;
-		List<string> patternIds = _controller.Settings.Screensaver.PatternIds;
-		if (patternIds.Count == 0)
-		{
-			patternIds = new ScreensaverSettings().PatternIds;
-		}
+		List<string> patternIds = ScreensaverPatterns.NormalizeList(_controller.Settings.Screensaver.PatternIds);
 		Random random = new Random();
 		foreach (DisplayState item in list2)
 		{

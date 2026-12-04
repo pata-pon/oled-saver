@@ -105,7 +105,7 @@ public sealed class AppSettings
 				IdleMinutes = Math.Clamp(StaticCare.IdleMinutes, 1, 240),
 				DurationSeconds = Math.Clamp(StaticCare.DurationSeconds, 5, 300),
 				Opacity = Math.Clamp(StaticCare.Opacity, 0.01, 0.3),
-				Pattern = (string.IsNullOrWhiteSpace(StaticCare.Pattern) ? "glyphRain" : StaticCare.Pattern),
+				Pattern = ScreensaverPatterns.Normalize(StaticCare.Pattern),
 				DisplayIds = ((StaticCare.DisplayIds == null) ? new List<string>() : new List<string>(StaticCare.DisplayIds)),
 				RegionEnabled = StaticCare.RegionEnabled,
 				RegionIdleMinutes = Math.Clamp(StaticCare.RegionIdleMinutes, 1, 240),
@@ -120,7 +120,7 @@ public sealed class AppSettings
 				RefreshEnabled = PanelCare.RefreshEnabled,
 				RefreshTime = (string.IsNullOrWhiteSpace(PanelCare.RefreshTime) ? "21:00" : PanelCare.RefreshTime),
 				RefreshDurationSeconds = Math.Clamp(PanelCare.RefreshDurationSeconds, 10, 600),
-				RefreshPattern = (string.IsNullOrWhiteSpace(PanelCare.RefreshPattern) ? "glyphRain" : PanelCare.RefreshPattern)
+				RefreshPattern = ScreensaverPatterns.Normalize(PanelCare.RefreshPattern)
 			}),
 			Profiles = Profiles.Select((ProcessProfile profile) => profile.Clone()).ToList(),
 			Screensaver = ((Screensaver == null) ? new ScreensaverSettings() : new ScreensaverSettings
@@ -130,7 +130,7 @@ public sealed class AppSettings
 				Opacity = Math.Clamp(Screensaver.Opacity, 0.1, 1.0),
 				Speed = Math.Clamp(Screensaver.Speed, 0.25, 4.0),
 				Density = Math.Clamp(Screensaver.Density, 0.25, 4.0),
-				PatternIds = ((Screensaver.PatternIds == null) ? new List<string>() : new List<string>(Screensaver.PatternIds)),
+				PatternIds = ScreensaverPatterns.NormalizeList(Screensaver.PatternIds),
 				DisplayIds = ((Screensaver.DisplayIds == null) ? new List<string>() : new List<string>(Screensaver.DisplayIds))
 			}),
 			Displays = Displays.Select((DisplaySettings display) => display.Clone()).ToList(),

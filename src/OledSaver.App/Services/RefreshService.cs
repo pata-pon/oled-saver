@@ -33,7 +33,7 @@ internal sealed class RefreshService
 		}
 		PanelCareSettings panelCare = _controller.Settings.PanelCare;
 		StaticCareSettings staticCare = _controller.Settings.StaticCare;
-		string patternId = (string.IsNullOrWhiteSpace(panelCare.RefreshPattern) ? "glyphRain" : panelCare.RefreshPattern);
+		string patternId = ScreensaverPatterns.Normalize(panelCare.RefreshPattern);
 		double opacity = Math.Clamp((staticCare.Opacity > 0.0) ? (staticCare.Opacity * 2.0) : 0.12, 0.05, 0.3);
 		List<string> selected = staticCare.DisplayIds;
 		List<DisplayState> list = _controller.Displays.Where((DisplayState display) => display.Enabled).ToList();

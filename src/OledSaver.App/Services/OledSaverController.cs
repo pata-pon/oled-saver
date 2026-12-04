@@ -415,7 +415,7 @@ public sealed class OledSaverController : IOledSaverController, IDisposable
 			IdleMinutes = Math.Clamp(settings.IdleMinutes, 1, 240),
 			DurationSeconds = Math.Clamp(settings.DurationSeconds, 5, 300),
 			Opacity = Math.Clamp(settings.Opacity, 0.01, 0.3),
-			Pattern = (string.IsNullOrWhiteSpace(settings.Pattern) ? "glyphRain" : settings.Pattern),
+			Pattern = ScreensaverPatterns.Normalize(settings.Pattern),
 			DisplayIds = ((settings.DisplayIds == null) ? new List<string>() : new List<string>(settings.DisplayIds)),
 			RegionEnabled = settings.RegionEnabled,
 			RegionIdleMinutes = Math.Clamp(settings.RegionIdleMinutes, 1, 240),
@@ -436,7 +436,7 @@ public sealed class OledSaverController : IOledSaverController, IDisposable
 			RefreshEnabled = settings.RefreshEnabled,
 			RefreshTime = (string.IsNullOrWhiteSpace(settings.RefreshTime) ? "21:00" : settings.RefreshTime),
 			RefreshDurationSeconds = Math.Clamp(settings.RefreshDurationSeconds, 10, 600),
-			RefreshPattern = (string.IsNullOrWhiteSpace(settings.RefreshPattern) ? "glyphRain" : settings.RefreshPattern)
+			RefreshPattern = ScreensaverPatterns.Normalize(settings.RefreshPattern)
 		};
 		SaveNow();
 		SettingsChanged?.Invoke(this, EventArgs.Empty);
@@ -451,7 +451,7 @@ public sealed class OledSaverController : IOledSaverController, IDisposable
 			Opacity = Math.Clamp(settings.Opacity, 0.1, 1.0),
 			Speed = Math.Clamp(settings.Speed, 0.25, 4.0),
 			Density = Math.Clamp(settings.Density, 0.25, 4.0),
-			PatternIds = ((settings.PatternIds == null) ? new List<string>() : new List<string>(settings.PatternIds)),
+			PatternIds = ScreensaverPatterns.NormalizeList(settings.PatternIds),
 			DisplayIds = ((settings.DisplayIds == null) ? new List<string>() : new List<string>(settings.DisplayIds))
 		};
 		SaveNow();
