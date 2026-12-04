@@ -1,0 +1,72 @@
+================================================================================
+NOTE 0003 - SCHEDULE PREVIEW, SCHEDULER FIXES, AND SCREENSAVER HINT
+================================================================================
+
+Date: 2026-12-03
+Artifact path: publish\OledSaver.exe
+Previous handoff note: docs\notes\Note_0002.txt
+
+What was done
+-------------
+- Added SchedulePlanner in Core as the single source of truth for schedule
+  state, ramped target level, and the next transition.
+- Corrected overnight fixed schedules (for example 23:00-07:00) so they stay
+  active after midnight and report the correct end time.
+- Corrected sunset schedules so night is the active window: dimming ramps up
+  after sunset, stays applied overnight, and releases after sunrise.
+- Moved the sunrise/sunset approximation into SolarCalculator and fixed the
+  hour-angle formula; extreme latitudes now clamp instead of throwing.
+- Settings > Schedule now shows a live status line for the saved or draft
+  values, for example:
+    "Inactive - starts 20:00 (in 5m)"
+    "Active now: 53% - ends 07:00 (in 6h 00m)"
+- Settings > Screensaver now shows an eligibility hint explaining that only
+  enabled displays in Overlay mode can run the screensaver, and how many are
+  ready.
+- Apply Schedule now reuses one draft reader/validator instead of duplicating
+  parsing logic.
+- Diagnostics report, profiles, onboarding, and idle composition were already
+  present and were left unchanged.
+
+Verification
+------------
+- dotnet build OledSaver.slnx -c Debug: 0 warnings, 0 errors.
+- dotnet run --project tests\OledSaver.Tests -c Debug -- --windows:
+  28 passed, 0 failed. New coverage:
+  - fixed windows, ramps, and overnight state after midnight;
+  - sunset state and ramp after sunset, plus daytime release;
+  - invalid schedule times and disabled schedule summaries;
+  - extreme solar inputs.
+- Published build smoke test:
+  - Launched publish\OledSaver.exe as PID 16652 and stayed alive.
+  - Settings showed "Schedule status: Schedule is off." and
+    "Screensaver eligibility: 1 eligible Overlay display ready."
+  - Settings closed, tray Exit invoked, zero OledSaver processes remained, and
+    no recovery file was left behind.
+
+Artifact
+--------
+- Single file: publish\OledSaver.exe
+- Size: 61,718,114 bytes (58.86 MB)
+- SHA-256: 029BD5B0F8239FDEC965734E67C546CA248CE789DC66B2AB9B361BC1F93DFD31
+- ProductVersion: 1.0.0+285aa0db8114a5c27bace741d01930643108ae13
+- FileDescription: OLED Saver
+- Signature: NotSigned (code signing still deferred)
+
+Open items
+----------
+- Human visual pass: tray icon/tooltip, dark theme and fade, circular info
+  buttons, OSD/balloon, screensaver motion, and the new status lines.
+- Code signing is still required for Smart App Control or public distribution.
+- docs/CREDITS.md provenance should be confirmed before public redistribution.
+
+Connection note for the next session
+------------------------------------
+- Branch: master, commit 285aa0d plus this note/docs update.
+- Repository: https://github.com/pata-pon/oled-saver (private).
+- Settings: %APPDATA%\OledSaver\settings.json, panelcare.json.
+- Logs/crashes: %LOCALAPPDATA%\OledSaver\logs.
+- Build: dotnet build OledSaver.slnx -c Debug --nologo
+- Test: dotnet run --project tests\OledSaver.Tests -c Debug -- --windows
+- Publish: .\scripts\publish.ps1
+- Versions\ publishing is retired; use scripts\publish.ps1.

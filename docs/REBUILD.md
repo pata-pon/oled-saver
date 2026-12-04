@@ -32,5 +32,4 @@ The original `C:\Dev\OLED Saver` source tree was lost. The last shipped portable
 ## Known follow-ups
 
 - Code signing for Smart App Control compatibility.
-- The screensaver only starts on displays set to **Overlay** mode; consider explaining that in the UI when no eligible display exists.
 - Tray behavior, dark-theme contrast, info buttons, and screensaver visuals still need a human visual pass on a real desktop.
