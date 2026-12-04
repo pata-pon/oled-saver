@@ -246,6 +246,7 @@ public partial class App : System.Windows.Application
 			_controller.StateChanged += ControllerStateChanged;
 			_controller.SettingsChanged += (object? _, EventArgs _) =>
 			{
+				ThemeManager.SetGlobal(_controller.Settings.DarkMode);
 			};
 			_controller.IdentifyRequested += (object? _, DisplayState state) =>
 			{

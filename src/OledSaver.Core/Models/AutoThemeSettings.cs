@@ -1,0 +1,18 @@
+namespace OledSaver.Core.Models;
+
+public sealed class AutoThemeSettings
+{
+	public bool Enabled { get; set; }
+
+	public bool ApplyToWindows { get; set; }
+
+	public string Mode { get; set; } = "fixed";
+
+	public string DarkStart { get; set; } = "20:00";
+
+	public string LightStart { get; set; } = "07:00";
+
+	public double Latitude { get; set; } = 40.0;
+
+	public double Longitude { get; set; } = -74.0;
+}

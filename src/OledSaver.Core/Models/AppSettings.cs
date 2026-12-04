@@ -26,6 +26,8 @@ public sealed class AppSettings
 
 	public bool DarkMode { get; set; }
 
+	public AutoThemeSettings AutoTheme { get; set; } = new AutoThemeSettings();
+
 	public IdleDimSettings IdleDim { get; set; } = new IdleDimSettings();
 
 	public ScheduleSettings Schedule { get; set; } = new ScheduleSettings();
@@ -63,6 +65,18 @@ public sealed class AppSettings
 			StartWithWindowsPrompted = StartWithWindowsPrompted,
 			Theme = Theme,
 			DarkMode = DarkMode,
+			AutoTheme = AutoTheme == null
+				? new AutoThemeSettings()
+				: new AutoThemeSettings
+				{
+					Enabled = AutoTheme.Enabled,
+					ApplyToWindows = AutoTheme.ApplyToWindows,
+					Mode = AutoTheme.Mode,
+					DarkStart = AutoTheme.DarkStart,
+					LightStart = AutoTheme.LightStart,
+					Latitude = AutoTheme.Latitude,
+					Longitude = AutoTheme.Longitude
+				},
 			HdrPolicy = HdrPolicy,
 			DebugLogging = DebugLogging,
 			BlackoutAvailable = BlackoutAvailable,

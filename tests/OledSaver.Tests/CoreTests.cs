@@ -74,6 +74,7 @@ internal static class CoreTests
             original.StaticCare.DisplayIds.Add("d1");
             original.Screensaver.PatternIds.Add("custom");
             original.Hotkeys.DimUp = "Ctrl+Alt+F9";
+            original.AutoTheme.DarkStart = "21:00";
 
             AppSettings clone = original.Clone();
             clone.Displays[0].Name = "Changed";
@@ -82,6 +83,7 @@ internal static class CoreTests
             clone.Screensaver.PatternIds.Add("other");
             clone.Hotkeys.DimUp = "Ctrl+Alt+F10";
             clone.Osd.DurationMs = 5000;
+            clone.AutoTheme.DarkStart = "22:00";
 
             Assert.Equal("Main", original.Displays[0].Name, "display name should be isolated");
             Assert.Equal("game.exe", original.Profiles[0].ProcessName, "profile should be isolated");
@@ -89,6 +91,7 @@ internal static class CoreTests
             Assert.Equal(5, original.Screensaver.PatternIds.Count, "screensaver pattern ids should be isolated");
             Assert.Equal("Ctrl+Alt+F9", original.Hotkeys.DimUp, "hotkeys should be isolated");
             Assert.Equal(1200, original.Osd.DurationMs, "OSD should be isolated");
+            Assert.Equal("21:00", original.AutoTheme.DarkStart, "auto theme settings should be isolated");
         });
 
         yield return new TestCase("AppSettings.Clone clamps out-of-range values", () =>
@@ -134,6 +137,7 @@ internal static class CoreTests
                 BreakReminderMinutes = 1,
                 IdleDim = new IdleDimSettings { IdleMinutes = 0, ExtraDimPercent = 500 },
                 Schedule = new ScheduleSettings { Mode = "SUNSET", StartTime = "bad", EndTime = "25:99", TransitionMinutes = -1, LevelPercent = 101, Latitude = 999, Longitude = -999, WarmthK = 1 },
+                AutoTheme = new AutoThemeSettings { Mode = "SUNSET", DarkStart = "bad", LightStart = "25:99", Latitude = 999, Longitude = -999 },
                 AmbientLight = new AmbientLightSettings { Sensitivity = 0.0 },
                 StaticCare = new StaticCareSettings { Pattern = "", Opacity = 0, IdleMinutes = 0, DurationSeconds = 0, RegionIdleMinutes = 0, RegionDurationSeconds = 0, RegionCooldownMinutes = 0, RegionOpacity = 0 },
                 PanelCare = new PanelCareSettings { RefreshTime = "", RefreshPattern = "", RefreshDurationSeconds = 1, StaticSessionReminderMinutes = 1 },
@@ -170,6 +174,11 @@ internal static class CoreTests
             Assert.Equal(90.0, settings.Schedule.Latitude, "latitude clamp");
             Assert.Equal(-180.0, settings.Schedule.Longitude, "longitude clamp");
             Assert.Equal(2200, settings.Schedule.WarmthK, "warmth clamp");
+            Assert.Equal("sunset", settings.AutoTheme.Mode, "auto theme sunset mode preserved case-insensitively");
+            Assert.Equal("20:00", settings.AutoTheme.DarkStart, "bad auto dark time falls back");
+            Assert.Equal("07:00", settings.AutoTheme.LightStart, "bad auto light time falls back");
+            Assert.Equal(90.0, settings.AutoTheme.Latitude, "auto theme latitude clamp");
+            Assert.Equal(-180.0, settings.AutoTheme.Longitude, "auto theme longitude clamp");
             Assert.Equal(0.25, settings.AmbientLight.Sensitivity, "ambient sensitivity clamp");
             Assert.Equal("glyphRain", settings.StaticCare.Pattern, "empty static care pattern defaults");
             Assert.Equal(0.01, settings.StaticCare.Opacity, "static opacity clamp");
@@ -605,6 +614,79 @@ internal static class CoreTests
             schedule.Enabled = false;
             SchedulePreview disabled = SchedulePlanner.Describe(schedule, date);
             Assert.Equal("Schedule is off.", disabled.Summary, "disabled summary");
+        });
+
+        yield return new TestCase("AutoThemePlanner follows fixed dark and light boundaries", () =>
+        {
+            AutoThemeSettings settings = new()
+            {
+                Enabled = true,
+                Mode = "fixed",
+                DarkStart = "20:00",
+                LightStart = "07:00"
+            };
+
+            DateTime day = new(2026, 1, 1, 0, 0, 0);
+            Assert.False(AutoThemePlanner.IsDarkNow(settings, day.AddHours(19)), "19:00 should be light");
+            Assert.True(AutoThemePlanner.IsDarkNow(settings, day.AddHours(20)), "20:00 should switch to dark");
+            Assert.True(AutoThemePlanner.IsDarkNow(settings, day.AddHours(23)), "late evening should be dark");
+            Assert.True(AutoThemePlanner.IsDarkNow(settings, day.AddDays(1).AddHours(2)), "after midnight should stay dark");
+            Assert.False(AutoThemePlanner.IsDarkNow(settings, day.AddDays(1).AddHours(7)), "07:00 should switch to light");
+
+            AutoThemePreview evening = AutoThemePlanner.Describe(settings, day.AddHours(19));
+            Assert.False(evening.IsDark, "evening preview should be light");
+            Assert.Equal(day.AddHours(20), evening.NextChange, "next change should be dark start");
+            Assert.True(evening.Summary.Contains("dark 20:00"), "summary should name the dark start");
+
+            AutoThemePreview night = AutoThemePlanner.Describe(settings, day.AddHours(22));
+            Assert.True(night.IsDark, "night preview should be dark");
+            Assert.Equal(day.AddDays(1).AddHours(7), night.NextChange, "next change should be light start");
+            Assert.True(night.Summary.Contains("light 07:00"), "summary should name the light start");
+
+            settings.DarkStart = "01:00";
+            settings.LightStart = "06:00";
+            Assert.True(AutoThemePlanner.IsDarkNow(settings, day.AddHours(2)), "same-day dark window should work");
+            Assert.False(AutoThemePlanner.IsDarkNow(settings, day.AddHours(7)), "same-day window should end");
+        });
+
+        yield return new TestCase("AutoThemePlanner follows sunrise and sunset and rejects invalid input", () =>
+        {
+            DateTime date = new(2026, 6, 21, 0, 0, 0);
+            (DateTime sunrise, DateTime sunset) = SolarCalculator.Calculate(date, 40.0, -74.0);
+
+            AutoThemeSettings settings = new()
+            {
+                Enabled = true,
+                Mode = "sunset",
+                Latitude = 40.0,
+                Longitude = -74.0
+            };
+
+            Assert.True(AutoThemePlanner.IsDarkNow(settings, sunset.AddMinutes(30)), "after sunset should be dark");
+            Assert.False(AutoThemePlanner.IsDarkNow(settings, sunrise.AddHours(1)), "daytime should be light");
+
+            AutoThemePreview night = AutoThemePlanner.Describe(settings, sunset.AddMinutes(30));
+            Assert.True(night.Summary.Contains("sunrise"), "night summary should name sunrise");
+            AutoThemePreview day = AutoThemePlanner.Describe(settings, sunrise.AddHours(1));
+            Assert.True(day.Summary.Contains("sunset"), "day summary should name sunset");
+
+            settings.Mode = "fixed";
+            settings.DarkStart = "nope";
+            AutoThemePreview invalid = AutoThemePlanner.Describe(settings, date);
+            Assert.True(invalid.Summary.Contains("HH:mm"), "invalid times should explain the format");
+
+            settings.Enabled = false;
+            Assert.Equal("Automatic theme switching is off.", AutoThemePlanner.Describe(settings, date).Summary, "disabled summary");
+        });
+
+        yield return new TestCase("SettingsStore.Normalize repairs equal auto theme boundaries", () =>
+        {
+            AppSettings settings = new();
+            settings.AutoTheme.DarkStart = "09:00";
+            settings.AutoTheme.LightStart = "09:00";
+            SettingsStore.Normalize(settings);
+            Assert.Equal("20:00", settings.AutoTheme.DarkStart, "equal boundaries should restore the dark default");
+            Assert.Equal("07:00", settings.AutoTheme.LightStart, "equal boundaries should restore the light default");
         });
 
         yield return new TestCase("SolarCalculator clamps extreme latitudes instead of throwing", () =>

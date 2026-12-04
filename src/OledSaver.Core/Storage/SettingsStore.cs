@@ -117,6 +117,8 @@ public sealed class SettingsStore
 		settings.Schedule.Latitude = Math.Clamp(settings.Schedule.Latitude, -90.0, 90.0);
 		settings.Schedule.Longitude = Math.Clamp(settings.Schedule.Longitude, -180.0, 180.0);
 		settings.Schedule.WarmthK = Math.Clamp(settings.Schedule.WarmthK, 2200, 6500);
+		settings.AutoTheme ??= new AutoThemeSettings();
+		NormalizeAutoTheme(settings.AutoTheme);
 		settings.CaptureAwarePause ??= new CaptureAwarePauseSettings();
 		settings.AmbientLight ??= new AmbientLightSettings();
 		settings.AmbientLight.Sensitivity = Math.Clamp(settings.AmbientLight.Sensitivity, 0.25, 4.0);
@@ -183,6 +185,20 @@ public sealed class SettingsStore
 			return fallback;
 		}
 		return value;
+	}
+
+	public static void NormalizeAutoTheme(AutoThemeSettings auto)
+	{
+		auto.Mode = string.Equals(auto.Mode, "sunset", StringComparison.OrdinalIgnoreCase) ? "sunset" : "fixed";
+		auto.DarkStart = NormalizeTime(auto.DarkStart, "20:00");
+		auto.LightStart = NormalizeTime(auto.LightStart, "07:00");
+		if (string.Equals(auto.DarkStart, auto.LightStart, StringComparison.Ordinal))
+		{
+			auto.DarkStart = "20:00";
+			auto.LightStart = "07:00";
+		}
+		auto.Latitude = Math.Clamp(auto.Latitude, -90.0, 90.0);
+		auto.Longitude = Math.Clamp(auto.Longitude, -180.0, 180.0);
 	}
 
 	private static string NormalizeTime(string? value, string fallback)

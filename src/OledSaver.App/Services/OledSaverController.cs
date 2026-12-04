@@ -158,6 +158,16 @@ public sealed class OledSaverController : IOledSaverController, IDisposable
 
 	private bool _scheduleActive;
 
+	private DateTime? _autoThemeOverrideUntil;
+
+	private bool? _appliedWindowsTheme;
+
+	private bool _applyingAutoTheme;
+
+	private bool _windowsThemeErrorReported;
+
+	private DateTime _windowsThemeRetryAfter = DateTime.MinValue;
+
 	private bool _shutdown;
 
 	private bool _refreshing;
@@ -401,10 +411,99 @@ public sealed class OledSaverController : IOledSaverController, IDisposable
 
 	public void SetDarkMode(bool enabled)
 	{
+		if (!_applyingAutoTheme && _settings.AutoTheme.Enabled && enabled != _settings.DarkMode)
+		{
+			_autoThemeOverrideUntil = AutoThemePlanner.NextChange(_settings.AutoTheme, DateTime.Now) ?? DateTime.MaxValue;
+		}
 		_settings.DarkMode = enabled;
 		_settings.Theme = (enabled ? "dark" : "default");
+		if (!_applyingAutoTheme && _settings.AutoTheme.Enabled && _settings.AutoTheme.ApplyToWindows)
+		{
+			ApplyWindowsTheme(enabled);
+		}
 		SaveNow();
 		SettingsChanged?.Invoke(this, EventArgs.Empty);
+	}
+
+	public void SetAutoThemeSettings(AutoThemeSettings settings)
+	{
+		_settings.AutoTheme = new AutoThemeSettings
+		{
+			Enabled = settings.Enabled,
+			ApplyToWindows = settings.ApplyToWindows,
+			Mode = settings.Mode,
+			DarkStart = settings.DarkStart,
+			LightStart = settings.LightStart,
+			Latitude = settings.Latitude,
+			Longitude = settings.Longitude
+		};
+		SettingsStore.NormalizeAutoTheme(_settings.AutoTheme);
+		_autoThemeOverrideUntil = null;
+		_appliedWindowsTheme = null;
+		_windowsThemeErrorReported = false;
+		_windowsThemeRetryAfter = DateTime.MinValue;
+		SaveNow();
+		UpdateAutoTheme(force: true);
+		SettingsChanged?.Invoke(this, EventArgs.Empty);
+	}
+
+	private void UpdateAutoTheme(bool force = false)
+	{
+		AutoThemeSettings auto = _settings.AutoTheme;
+		if (auto == null || !auto.Enabled)
+		{
+			_autoThemeOverrideUntil = null;
+			_appliedWindowsTheme = null;
+			_windowsThemeRetryAfter = DateTime.MinValue;
+			return;
+		}
+
+		DateTime now = DateTime.Now;
+		if (!force && _autoThemeOverrideUntil.HasValue)
+		{
+			if (now < _autoThemeOverrideUntil.Value)
+			{
+				return;
+			}
+			_autoThemeOverrideUntil = null;
+		}
+
+		bool dark = AutoThemePlanner.IsDarkNow(auto, now);
+		if (dark != _settings.DarkMode)
+		{
+			_applyingAutoTheme = true;
+			try
+			{
+				SetDarkMode(dark);
+			}
+			finally
+			{
+				_applyingAutoTheme = false;
+			}
+		}
+
+		if (auto.ApplyToWindows && (force || (_appliedWindowsTheme != dark && DateTime.UtcNow >= _windowsThemeRetryAfter)))
+		{
+			ApplyWindowsTheme(dark);
+		}
+	}
+
+	private void ApplyWindowsTheme(bool dark)
+	{
+		if (WindowsThemeService.SetDark(dark))
+		{
+			_appliedWindowsTheme = dark;
+			_windowsThemeErrorReported = false;
+			_windowsThemeRetryAfter = DateTime.MinValue;
+			return;
+		}
+
+		_windowsThemeRetryAfter = DateTime.UtcNow.AddMinutes(5.0);
+		if (!_windowsThemeErrorReported)
+		{
+			_windowsThemeErrorReported = true;
+			UserMessage?.Invoke(this, "Could not update the Windows theme for the current user.");
+		}
 	}
 
 	public void SetStaticCareSettings(StaticCareSettings settings)
@@ -1141,6 +1240,7 @@ public sealed class OledSaverController : IOledSaverController, IDisposable
 		{
 			return;
 		}
+		UpdateAutoTheme();
 		bool flag = false;
 		UpdateProcessProfile();
 		UpdateStaticSession();

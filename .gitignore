@@ -26,3 +26,7 @@ Desktop.ini
 # Local runtime data
 *.log
 crash-*.log
+
+# Local QA and audit artifacts
+release-audit/
+tray-qa/

@@ -40,6 +40,63 @@
           </Border>
           <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,16">
             <StackPanel>
+              <TextBlock Text="Appearance" Style="{StaticResource SubheadingTextStyle}" />
+              <CheckBox Name="AutoThemeEnabledCheck" Content="Switch theme by time of day" Checked="AutoTheme_Changed" Unchecked="AutoTheme_Changed" />
+              <CheckBox Name="AutoThemeWindowsCheck" Content="Also change Windows and apps that follow the system theme" Margin="0,6,0,0" Checked="AutoTheme_Changed" Unchecked="AutoTheme_Changed" />
+              <TextBlock Style="{StaticResource CaptionTextStyle}" Text="Windows theme changes apply to the current user; apps that ignore the system theme may need a restart. Manual theme changes pause automation until the next scheduled change." TextWrapping="Wrap" Margin="0,4,0,0" />
+              <Grid Margin="0,10,0,4">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="150" />
+                  <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="Schedule" Style="{StaticResource CaptionTextStyle}" />
+                <ComboBox Name="AutoThemeModeBox" Grid.Column="1" Width="160" HorizontalAlignment="Left" AutomationProperties.Name="Automatic theme schedule" SelectionChanged="AutoTheme_Changed">
+                  <ComboBoxItem Content="Fixed times" Tag="fixed" IsSelected="True" />
+                  <ComboBoxItem Content="Sunset/sunrise" Tag="sunset" />
+                </ComboBox>
+              </Grid>
+              <StackPanel Name="AutoThemeFixedPanel">
+                <Grid Margin="0,0,0,6">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="150" />
+                    <ColumnDefinition Width="*" />
+                  </Grid.ColumnDefinitions>
+                  <TextBlock Text="Dark start (24h)" Style="{StaticResource CaptionTextStyle}" />
+                  <TextBox Name="AutoThemeDarkStartBox" Grid.Column="1" Width="100" HorizontalAlignment="Left" AutomationProperties.Name="Automatic theme dark start time" TextChanged="AutoTheme_Changed" />
+                </Grid>
+                <Grid Margin="0,0,0,6">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="150" />
+                    <ColumnDefinition Width="*" />
+                  </Grid.ColumnDefinitions>
+                  <TextBlock Text="Light start (24h)" Style="{StaticResource CaptionTextStyle}" />
+                  <TextBox Name="AutoThemeLightStartBox" Grid.Column="1" Width="100" HorizontalAlignment="Left" AutomationProperties.Name="Automatic theme light start time" TextChanged="AutoTheme_Changed" />
+                </Grid>
+              </StackPanel>
+              <StackPanel Name="AutoThemeSolarPanel" Visibility="Collapsed">
+                <Grid Margin="0,0,0,6">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="150" />
+                    <ColumnDefinition Width="*" />
+                  </Grid.ColumnDefinitions>
+                  <TextBlock Text="Latitude" Style="{StaticResource CaptionTextStyle}" />
+                  <TextBox Name="AutoThemeLatitudeBox" Grid.Column="1" Width="100" HorizontalAlignment="Left" AutomationProperties.Name="Automatic theme latitude" TextChanged="AutoTheme_Changed" />
+                </Grid>
+                <Grid Margin="0,0,0,6">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="150" />
+                    <ColumnDefinition Width="*" />
+                  </Grid.ColumnDefinitions>
+                  <TextBlock Text="Longitude" Style="{StaticResource CaptionTextStyle}" />
+                  <TextBox Name="AutoThemeLongitudeBox" Grid.Column="1" Width="100" HorizontalAlignment="Left" AutomationProperties.Name="Automatic theme longitude" TextChanged="AutoTheme_Changed" />
+                </Grid>
+              </StackPanel>
+              <Button Name="ApplyAutoThemeButton" Content="Apply appearance" Style="{StaticResource PrimaryButtonStyle}" Click="ApplyAutoTheme_Click" />
+              <TextBlock Name="AutoThemeStatusText" Style="{StaticResource CaptionTextStyle}" Margin="0,10,0,0" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+            </StackPanel>
+          </Border>
+          <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,16">
+            <StackPanel>
               <TextBlock Text="Dimming" Style="{StaticResource SubheadingTextStyle}" />
               <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                 <Button Name="PauseButton" Content="Pause dimming" Style="{StaticResource SecondaryButtonStyle}" Padding="12,6" Click="Pause_Click" />

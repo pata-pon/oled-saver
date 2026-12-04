@@ -30,6 +30,7 @@ This repository is a clean rebuild recovered from the last shipped portable exec
 - **Process profiles:** match foreground process names to actions: suspend dimming, force a dim level, or blackout; optionally apply to all displays.
 - **Hotkeys:** configurable dim down/up, toggle, and reset gestures.
 - **Break reminders:** optional tray reminder at a configurable interval.
+- **Automatic theme:** switch the app between dark and light by fixed times or sunrise/sunset. Optionally apply the same mode to Windows and apps that follow the system theme.
 
 ### Comfort / panel care
 
@@ -51,7 +52,7 @@ This repository is a clean rebuild recovered from the last shipped portable exec
 
 - System tray icon with quick actions.
 - Quick panel near tray.
-- Settings window with General, Displays, Hotkeys, Profiles, Schedule, and About pages.
+- Settings window with General, Displays, Hotkeys, Profiles, Scheduling, Panel care, Screensaver, and About pages.
 - OSD feedback for hotkey actions.
 - Dark mode/theme support.
 - Optional start-with-Windows registration.
@@ -121,6 +122,7 @@ The glyph-rain screensaver uses the **Monogram / monogram-extended** pixel font 
 - **Dimming looks wrong after a crash/display change:** OLED Saver writes recovery state and attempts to restore gamma/hardware changes on startup and shutdown. Use **Reset all dimming** from the tray menu if a display remains in an unexpected state.
 - **Hardware/DDC/CI unavailable:** some monitors do not expose writable DDC/CI brightness controls. Use Auto, Gamma, or Overlay mode for that display.
 - **HDR is active:** dimming is suspended while HDR is enabled by design.
+- **Automatic theme does not update an app:** only apps that follow the Windows system theme update immediately. Apps with their own theme setting may need a restart or a manual change. Windows theme changes are written to the current user's settings and do not require administrator rights.
 
 ## Project layout
 

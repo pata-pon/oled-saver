@@ -49,6 +49,8 @@ public partial class SettingsWindow : Window
 
 	private bool _scheduleDirty;
 
+	private bool _autoThemeDirty;
+
 	private string _displaySignature = string.Empty;
 
 	private readonly List<DisplayCard> _cards = new List<DisplayCard>();
@@ -69,6 +71,7 @@ public partial class SettingsWindow : Window
 		VersionText.Text = _controller.AppVersion;
 		AboutVersionText.Text = "OLED Saver " + _controller.AppVersion;
 		RefreshGeneral();
+		FillAutoThemeFields();
 		FillHotkeyFields();
 		BuildDisplayCards();
 		FillScheduleFields();
@@ -146,6 +149,7 @@ public partial class SettingsWindow : Window
 
 	private void RefreshAll()
 	{
+		SyncTheme();
 		_suppressCount++;
 		try
 		{
@@ -257,6 +261,10 @@ public partial class SettingsWindow : Window
 				{
 					RefreshScheduleStatus(_controller.Settings.Schedule);
 				}
+				if (!_autoThemeDirty)
+				{
+					RefreshAutoThemeStatus(_controller.Settings.AutoTheme);
+				}
 			}), Array.Empty<object>());
 		}
 	}
@@ -274,6 +282,10 @@ public partial class SettingsWindow : Window
 				if (!_scheduleDirty)
 				{
 					FillScheduleFields();
+				}
+				if (!_autoThemeDirty)
+				{
+					FillAutoThemeFields();
 				}
 			}), Array.Empty<object>());
 		}
@@ -554,6 +566,99 @@ public partial class SettingsWindow : Window
 			ScheduleStatusText.Text = preview.Summary;
 			AutomationProperties.SetName(ScheduleStatusText, "Schedule status: " + preview.Summary);
 		}
+	}
+
+	private void FillAutoThemeFields()
+	{
+		_suppressCount++;
+		try
+		{
+			_autoThemeDirty = false;
+			AutoThemeSettings auto = _controller.Settings.AutoTheme;
+			AutoThemeEnabledCheck.IsChecked = auto.Enabled;
+			AutoThemeWindowsCheck.IsChecked = auto.ApplyToWindows;
+			AutoThemeModeBox.SelectedIndex = (string.Equals(auto.Mode, "sunset", StringComparison.OrdinalIgnoreCase) ? 1 : 0);
+			AutoThemeDarkStartBox.Text = auto.DarkStart;
+			AutoThemeLightStartBox.Text = auto.LightStart;
+			AutoThemeLatitudeBox.Text = auto.Latitude.ToString("0.##");
+			AutoThemeLongitudeBox.Text = auto.Longitude.ToString("0.##");
+			SetAutoThemeSolarVisibility();
+		}
+		finally
+		{
+			_suppressCount--;
+		}
+		RefreshAutoThemeStatus(_controller.Settings.AutoTheme);
+	}
+
+	private AutoThemeSettings ReadAutoThemeDraft()
+	{
+		if (!double.TryParse(AutoThemeLatitudeBox.Text, out double latitude))
+		{
+			latitude = 40.0;
+		}
+		if (!double.TryParse(AutoThemeLongitudeBox.Text, out double longitude))
+		{
+			longitude = -74.0;
+		}
+
+		return new AutoThemeSettings
+		{
+			Enabled = AutoThemeEnabledCheck.IsChecked == true,
+			ApplyToWindows = AutoThemeWindowsCheck.IsChecked == true,
+			Mode = ((AutoThemeModeBox.SelectedItem as ComboBoxItem)?.Tag as string) ?? "fixed",
+			DarkStart = AutoThemeDarkStartBox.Text.Trim(),
+			LightStart = AutoThemeLightStartBox.Text.Trim(),
+			Latitude = latitude,
+			Longitude = longitude
+		};
+	}
+
+	private void AutoTheme_Changed(object sender, RoutedEventArgs e)
+	{
+		SetAutoThemeSolarVisibility();
+		if (_ready && _suppressCount <= 0)
+		{
+			_autoThemeDirty = true;
+			RefreshAutoThemeStatus(ReadAutoThemeDraft());
+		}
+	}
+
+	private void RefreshAutoThemeStatus(AutoThemeSettings settings)
+	{
+		if (AutoThemeStatusText == null)
+		{
+			return;
+		}
+
+		AutoThemePreview preview = AutoThemePlanner.Describe(settings, DateTime.Now);
+		if (!string.Equals(AutoThemeStatusText.Text, preview.Summary, StringComparison.Ordinal))
+		{
+			AutoThemeStatusText.Text = preview.Summary;
+			AutomationProperties.SetName(AutoThemeStatusText, "Automatic theme status: " + preview.Summary);
+		}
+		if (AutoThemeWindowsCheck != null)
+		{
+			AutoThemeWindowsCheck.IsEnabled = settings.Enabled;
+		}
+	}
+
+	private void SetAutoThemeSolarVisibility()
+	{
+		if (AutoThemeFixedPanel == null || AutoThemeSolarPanel == null)
+		{
+			return;
+		}
+
+		bool solar = string.Equals((AutoThemeModeBox.SelectedItem as ComboBoxItem)?.Tag as string, "sunset", StringComparison.OrdinalIgnoreCase);
+		AutoThemeFixedPanel.Visibility = (solar ? Visibility.Collapsed : Visibility.Visible);
+		AutoThemeSolarPanel.Visibility = (solar ? Visibility.Visible : Visibility.Collapsed);
+	}
+
+	private void ApplyAutoTheme_Click(object sender, RoutedEventArgs e)
+	{
+		_controller.SetAutoThemeSettings(ReadAutoThemeDraft());
+		FillAutoThemeFields();
 	}
 
 	private void FillScreensaverFields()

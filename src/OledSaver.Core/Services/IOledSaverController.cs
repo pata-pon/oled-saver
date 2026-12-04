@@ -64,6 +64,8 @@ public interface IOledSaverController : IDisposable
 
 	void SetDarkMode(bool enabled);
 
+	void SetAutoThemeSettings(AutoThemeSettings settings);
+
 	void SetBreakRemindersEnabled(bool enabled);
 
 	void ConfigureBreakReminderAction(Action<bool>? action);
