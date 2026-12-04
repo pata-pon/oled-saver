@@ -1,0 +1,55 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Window x:Class="OledSaver.Ui.QuickPanelWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="OLED Saver" WindowStyle="SingleBorderWindow" ResizeMode="NoResize" ShowInTaskbar="True" WindowStartupLocation="CenterScreen" Width="440" SizeToContent="Height" Background="{DynamicResource AppBackgroundBrush}" Foreground="{DynamicResource TextBrush}" xmlns:ui="clr-namespace:OledSaver.Ui;assembly=OledSaver.Ui" KeyDown="Window_KeyDown">
+  <Border Background="{DynamicResource AppBackgroundBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0" Padding="16">
+    <StackPanel>
+      <DockPanel LastChildFill="False" Margin="0,0,0,12">
+        <TextBlock Text="OLED Saver" Style="{StaticResource HeadingTextStyle}" FontSize="18" />
+        <Button Name="PauseButton" Content="Pause" Style="{StaticResource SecondaryButtonStyle}" Margin="6,0,0,0" DockPanel.Dock="Right" Click="Pause_Click" />
+        <Button Name="SettingsButton" Content="⚙" Style="{StaticResource IconButtonStyle}" Margin="6,0,0,0" DockPanel.Dock="Right" Click="Settings_Click" />
+        <Button Name="ThemeButton" Content="☼" Style="{StaticResource IconButtonStyle}" Margin="6,0,0,0" DockPanel.Dock="Right" Click="Theme_Click" />
+        <Button Name="InfoButton" Content="i" Style="{StaticResource InfoCircleButtonStyle}" Margin="6,0,0,0" DockPanel.Dock="Right" Click="Info_Click" />
+      </DockPanel>
+      <Border Name="StartupBanner" Background="{DynamicResource AccentSoftBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,0,12" Visibility="Collapsed">
+        <StackPanel>
+          <TextBlock Text="OLED Saver is running." FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" />
+          <TextBlock Text="Start automatically with Windows? You can change this later." Style="{StaticResource CaptionTextStyle}" Margin="0,2,0,8" />
+          <StackPanel Orientation="Horizontal">
+            <Button Content="Yes" Style="{StaticResource PrimaryButtonStyle}" Padding="12,6" Margin="0,0,8,0" Click="Yes_Click" />
+            <Button Content="Not now" Style="{StaticResource SecondaryButtonStyle}" Padding="12,6" Click="NotNow_Click" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+      <TextBlock Text="Presets" Style="{StaticResource SubheadingTextStyle}" Margin="0,0,0,6" />
+      <DockPanel Margin="0,0,0,12">
+        <TextBlock Name="PresetCaption" DockPanel.Dock="Right" Style="{StaticResource CaptionTextStyle}" VerticalAlignment="Center" Margin="8,0,0,0" />
+        <StackPanel Orientation="Horizontal">
+          <Button Content="0%" Style="{StaticResource SecondaryButtonStyle}" Padding="12,5" Margin="0,0,6,0" Tag="0" Click="Preset_Click" />
+          <Button Content="25%" Style="{StaticResource SecondaryButtonStyle}" Padding="12,5" Margin="0,0,6,0" Tag="25" Click="Preset_Click" />
+          <Button Content="50%" Style="{StaticResource SecondaryButtonStyle}" Padding="12,5" Margin="0,0,6,0" Tag="50" Click="Preset_Click" />
+          <Button Content="75%" Style="{StaticResource SecondaryButtonStyle}" Padding="12,5" Tag="75" Click="Preset_Click" />
+        </StackPanel>
+      </DockPanel>
+      <TextBlock Name="EmptyText" Style="{StaticResource CaptionTextStyle}" Text="No active displays were detected." Visibility="Collapsed" Margin="0,0,0,12" />
+      <ScrollViewer MaxHeight="360" VerticalScrollBarVisibility="Auto" Margin="0,0,0,12">
+        <StackPanel Name="CardsPanel" />
+      </ScrollViewer>
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <CheckBox Name="WindowsCheck" Content="Start with Windows" VerticalAlignment="Center" Checked="WindowsCheck_Changed" Unchecked="WindowsCheck_Changed" />
+        <StackPanel Grid.Column="1" Orientation="Horizontal">
+          <Button Content="Screensaver" Style="{StaticResource SecondaryButtonStyle}" Padding="12,5" Margin="0,0,8,0" ToolTipService.InitialShowDelay="300" ToolTipService.ShowDuration="20000" Click="Screensaver_Click">
+            <FrameworkElement.ToolTip>
+              <ToolTip Placement="Mouse" HorizontalOffset="14" VerticalOffset="18" HasDropShadow="True">
+                <TextBlock Text="Starts the OLED screensaver on displays that are in Overlay mode. It runs until you move the mouse, click, or press a key, then your dimming returns." TextWrapping="Wrap" MaxWidth="300" Foreground="{DynamicResource TooltipTextBrush}" />
+              </ToolTip>
+            </FrameworkElement.ToolTip>
+          </Button>
+          <Button Content="Reset all" Style="{StaticResource SecondaryButtonStyle}" Click="Reset_Click" />
+        </StackPanel>
+      </Grid>
+    </StackPanel>
+  </Border>
+</Window>

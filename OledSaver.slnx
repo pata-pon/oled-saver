@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="src/OledSaver.Core/OledSaver.Core.csproj" />
+  <Project Path="src/OledSaver.Windows/OledSaver.Windows.csproj" />
+  <Project Path="src/OledSaver.Ui/OledSaver.Ui.csproj" />
+  <Project Path="src/OledSaver.App/OledSaver.App.csproj" />
+</Solution>

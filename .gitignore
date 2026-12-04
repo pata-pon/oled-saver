@@ -1,0 +1,28 @@
+# Build output
+bin/
+obj/
+publish/
+_publish/
+publish-test/
+build.binlog
+*.binlog
+
+# Recovery workspace (decompiled binaries and intermediate output)
+_recovery/
+
+# IDE
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.idea/
+
+# OS
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Local runtime data
+*.log
+crash-*.log
