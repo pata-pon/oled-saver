@@ -1845,6 +1845,7 @@ public sealed class OledSaverController : IOledSaverController, IDisposable
 			{
 				rt.GammaApplied = false;
 				rt.AppliedMechanism = EffectiveMechanism.None;
+				rt.AppliedPercent = 0;
 				_recovery.RemoveGamma(rt.State.Id);
 				_recovery.Save();
 			}
@@ -1931,18 +1932,12 @@ public sealed class OledSaverController : IOledSaverController, IDisposable
 		if (!_recovery.Save())
 		{
 			error = "The recovery file could not be written, so hardware dimming was not applied.";
-			hardware.Dispose();
-			rt.Hardware = null;
+			AbandonHardware(rt, hardware);
 			return false;
 		}
 		if (!hardware.TrySet(num, out string error3))
 		{
-			hardware.TryRestore(out string _);
-			_recovery.RemoveHardware(rt.State.Id);
-			_recovery.Save();
-			hardware.Dispose();
-			rt.Hardware = null;
-			rt.HardwareApplied = false;
+			AbandonHardware(rt, hardware);
 			error = error3;
 			return false;
 		}
@@ -1950,6 +1945,27 @@ public sealed class OledSaverController : IOledSaverController, IDisposable
 		rt.AppliedMechanism = EffectiveMechanism.Hardware;
 		rt.AppliedPercent = percent;
 		return true;
+	}
+
+	private void AbandonHardware(DisplayRuntime rt, HardwareBrightnessChannel hardware)
+	{
+		if (hardware.TryRestore(out string restoreError))
+		{
+			_recovery.RemoveHardware(rt.State.Id);
+			hardware.Dispose();
+			rt.Hardware = null;
+			rt.HardwareApplied = false;
+			rt.AppliedMechanism = EffectiveMechanism.None;
+			rt.AppliedPercent = 0;
+			rt.RestoreError = null;
+		}
+		else
+		{
+			rt.Hardware = hardware;
+			rt.HardwareApplied = true;
+			rt.RestoreError = string.IsNullOrWhiteSpace(restoreError) ? "The display brightness could not be restored." : restoreError;
+		}
+		_recovery.Save();
 	}
 
 	private bool RestoreMechanism(DisplayRuntime rt)

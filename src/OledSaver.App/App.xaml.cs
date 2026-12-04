@@ -470,8 +470,10 @@ public partial class App : System.Windows.Application
 		{
 			return;
 		}
+		HashSet<string> currentIds = new HashSet<string>();
 		foreach (DisplayState display in _controller.Displays)
 		{
+			currentIds.Add(display.Id);
 			BlackoutWindow value2;
 			if (display.IsBlackedOut)
 			{
@@ -489,6 +491,11 @@ public partial class App : System.Windows.Application
 				value2.Close();
 				_blackoutWindows.Remove(display.Id);
 			}
+		}
+		foreach (string staleId in _blackoutWindows.Keys.Where((string id) => !currentIds.Contains(id)).ToList())
+		{
+			_blackoutWindows[staleId].Close();
+			_blackoutWindows.Remove(staleId);
 		}
 	}
 
