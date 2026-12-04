@@ -167,7 +167,7 @@ public static class AutoThemePlanner
 		string.Equals(settings.Mode, "sunset", StringComparison.OrdinalIgnoreCase);
 
 	private static bool TryParseTime(string? value, out TimeSpan time) =>
-		TimeSpan.TryParseExact(value, "hh\\:mm", CultureInfo.InvariantCulture, out time);
+		TimeSpan.TryParseExact(value, "h\\:mm", CultureInfo.InvariantCulture, out time);
 
 	private static string FormatRemaining(TimeSpan remaining)
 	{

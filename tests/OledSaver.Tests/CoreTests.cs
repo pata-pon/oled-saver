@@ -536,7 +536,7 @@ internal static class CoreTests
             settings.Schedule.EndTime = "07:00";
             settings.PanelCare.RefreshTime = "09:30";
             SettingsStore.Normalize(settings);
-            Assert.Equal("23:00", settings.Schedule.StartTime, "non-hh:mm start should fall back to default");
+            Assert.Equal("01:05", settings.Schedule.StartTime, "single-digit start hour should be padded");
             Assert.Equal("07:00", settings.Schedule.EndTime, "valid end should remain");
             Assert.Equal("09:30", settings.PanelCare.RefreshTime, "valid refresh time should normalize/retain");
 
@@ -687,6 +687,18 @@ internal static class CoreTests
             SettingsStore.Normalize(settings);
             Assert.Equal("20:00", settings.AutoTheme.DarkStart, "equal boundaries should restore the dark default");
             Assert.Equal("07:00", settings.AutoTheme.LightStart, "equal boundaries should restore the light default");
+        });
+
+        yield return new TestCase("SettingsStore.Normalize pads single-digit time hours", () =>
+        {
+            AppSettings settings = new();
+            settings.Schedule.StartTime = "7:05";
+            settings.AutoTheme.DarkStart = "8:30";
+            settings.AutoTheme.LightStart = "6:15";
+            SettingsStore.Normalize(settings);
+            Assert.Equal("07:05", settings.Schedule.StartTime, "schedule time should pad the hour");
+            Assert.Equal("08:30", settings.AutoTheme.DarkStart, "auto dark time should pad the hour");
+            Assert.Equal("06:15", settings.AutoTheme.LightStart, "auto light time should pad the hour");
         });
 
         yield return new TestCase("SolarCalculator clamps extreme latitudes instead of throwing", () =>

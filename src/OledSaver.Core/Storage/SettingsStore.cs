@@ -203,7 +203,7 @@ public sealed class SettingsStore
 
 	private static string NormalizeTime(string? value, string fallback)
 	{
-		if (TimeSpan.TryParseExact(value, "hh\\:mm", null, out var result))
+		if (TimeSpan.TryParseExact(value, "h\\:mm", null, out var result))
 		{
 			return $"{(int)result.TotalHours:00}:{result.Minutes:00}";
 		}
