@@ -1,0 +1,93 @@
+================================================================================
+NOTE 0004 - AUTOMATIC DARK/LIGHT THEME SWITCHING
+================================================================================
+
+Date: 2026-12-03
+Artifact path: publish\OledSaver.exe
+Previous handoff note: docs\notes\Note_0003.txt
+
+What was done
+-------------
+- Added an Appearance card to Settings with optional automatic theme switching.
+- Fixed-time mode uses a dark start and light start in 24-hour HH:mm. Overnight
+  windows (for example 20:00-07:00) and same-day windows both work.
+- Sunset/sunrise mode uses the existing offline SolarCalculator with latitude
+  and longitude inputs.
+- The card shows a live status preview, for example:
+    "Light now - dark 20:00 (in 2h 14m)"
+    "Dark now - light 07:00 (in 6h 30m)"
+- Added AutoThemeSettings to persisted settings with safe defaults: off, fixed
+  mode, dark 20:00, light 07:00, latitude 40, longitude -74, Windows apply off.
+- Added SettingsStore.NormalizeAutoTheme to repair invalid or equal times,
+  normalize the mode, and clamp latitude/longitude. The same normalizer runs
+  when the user applies appearance settings and when settings load.
+- Added optional "Also change Windows and apps that follow the system theme".
+  This writes HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize
+  (AppsUseLightTheme and SystemUsesLightTheme) and broadcasts
+  WM_SETTINGCHANGE with "ImmersiveColorSet". No administrator rights are used.
+- Windows registry values are written only when they differ, and WM_SETTINGCHANGE
+  is broadcast only when something changed. Failed writes back off for five
+  minutes instead of retrying every monitor tick.
+- A manual theme toggle while automation is on overrides automation until the
+  next scheduled change. Applying new appearance settings clears the override.
+- The app theme continues to use the existing fade transition through
+  ThemeManager.SetGlobal, including automatic changes.
+- Apps that follow the Windows system theme update immediately. Apps with their
+  own independent theme setting may need a restart or a manual change.
+
+Verification
+------------
+- dotnet build OledSaver.slnx -c Debug: 0 warnings, 0 errors.
+- dotnet run --project tests\OledSaver.Tests -c Debug -- --windows:
+  31 passed, 0 failed. New coverage:
+  - fixed dark/light boundaries, same-day and overnight windows;
+  - next-change preview and summary text;
+  - sunset/sunrise state and preview;
+  - invalid and disabled auto-theme summaries;
+  - auto-theme normalization, equal-boundary repair, and clone isolation.
+- Independent read-only code review found no blocking issues. Follow-up fixes:
+  - avoid treating a no-op theme set as a manual override;
+  - skip Windows registry writes and broadcasts when values already match;
+  - add retry backoff for failed Windows theme writes.
+- Runtime test with the Debug build:
+  - enabled fixed auto theme with a boundary one minute ahead and ApplyToWindows;
+  - app switched from dark to light and status updated;
+  - Windows AppsUseLightTheme/SystemUsesLightTheme changed from 0/0 to 1/1;
+  - at the boundary the app switched to dark and Windows changed back to 0/0;
+  - disabled automation, restored default times and Windows dark mode;
+  - tray Exit left zero OledSaver processes.
+- Published build smoke test:
+  - launched publish\OledSaver.exe and stayed alive;
+  - Settings showed the Appearance card, "Automatic theme switching is off.",
+    the Windows checkbox disabled while automation was off, and Fixed times;
+  - Settings closed, tray Exit invoked, zero OledSaver processes remained.
+
+Artifact
+--------
+- Single file: publish\OledSaver.exe
+- Size: 61,722,519 bytes (58.86 MB)
+- SHA-256: A5E8943D543DF840E912CB6CFD368F40B6A354D43B293D498F0CEEA63703D6C5
+- ProductVersion: 1.0.0+a0ec147aa4568418868055c35e2b33af7646715b
+- FileDescription: OLED Saver
+- Signature: NotSigned (code signing still deferred)
+
+Open items
+----------
+- Human visual pass of the new Appearance card, fixed-time switching,
+  sunset/sunrise switching, and the optional Windows/app theme behavior.
+- Confirm behavior for apps that ignore the Windows system theme; they may need
+  a restart or a manual theme change.
+- Code signing is still required for Smart App Control or public distribution.
+- The tray/app icon redesign is intentionally deferred.
+- docs/CREDITS.md provenance should be confirmed before public redistribution.
+
+Connection note for the next session
+------------------------------------
+- Branch: master, commit a0ec147 plus this note/docs update.
+- Repository: https://github.com/pata-pon/oled-saver (private).
+- Settings: %APPDATA%\OledSaver\settings.json, panelcare.json.
+- Logs/crashes: %LOCALAPPDATA%\OledSaver\logs.
+- Build: dotnet build OledSaver.slnx -c Debug --nologo
+- Test: dotnet run --project tests\OledSaver.Tests -c Debug -- --windows
+- Publish: .\scripts\publish.ps1
+- Versions\ publishing is retired; use scripts\publish.ps1.
