@@ -438,7 +438,6 @@ public partial class App : System.Windows.Application
 		_tray.SetIcon(_trayIconHandle);
 		_tray.SetTooltip("OLED Saver");
 		_tray.LeftClick += () => ((DispatcherObject)this).Dispatcher.BeginInvoke((Action)ShowQuickPanel);
-		_tray.DoubleClick += () => ((DispatcherObject)this).Dispatcher.BeginInvoke((Action)ShowQuickPanel);
 		_tray.ContextMenuRequested += (x, y) => ((DispatcherObject)this).Dispatcher.BeginInvoke((Action)(() => ShowTrayMenu(x, y)));
 		_tray.BalloonClicked += () => ((DispatcherObject)this).Dispatcher.BeginInvoke((Action)ShowQuickPanel);
 	}

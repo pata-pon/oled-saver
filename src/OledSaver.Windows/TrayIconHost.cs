@@ -23,6 +23,7 @@ public sealed class TrayIconHost : IDisposable
 	private bool _iconAdded;
 	private bool _disposed;
 	private string _tooltip = "OLED Saver";
+	private long _lastLeftClickTicks;
 
 	public event Action? LeftClick;
 	public event Action? DoubleClick;
@@ -197,7 +198,14 @@ public sealed class TrayIconHost : IDisposable
 		{
 			case NativeMethods.NIN_SELECT:
 			case NativeMethods.WM_LBUTTONUP:
-				LeftClick?.Invoke();
+				// Version 4 shells can raise both NIN_SELECT and WM_LBUTTONUP for one
+				// physical click; coalesce them so a single click activates once.
+				long now = Environment.TickCount64;
+				if (now - _lastLeftClickTicks >= 250)
+				{
+					_lastLeftClickTicks = now;
+					LeftClick?.Invoke();
+				}
 				break;
 			case NativeMethods.WM_LBUTTONDBLCLK:
 				DoubleClick?.Invoke();
