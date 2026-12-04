@@ -10,6 +10,8 @@
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <Company>OLED Saver</Company>
     <Product>OLED Saver</Product>
+    <AssemblyTitle>OLED Saver</AssemblyTitle>
+    <Description>Per-display dimming and OLED care for Windows 11.</Description>
     <Version>1.0.0</Version>
     <FileVersion>1.0.0.0</FileVersion>
   </PropertyGroup>
