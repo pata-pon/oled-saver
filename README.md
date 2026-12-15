@@ -59,6 +59,32 @@ This repository is a clean rebuild recovered from the last shipped portable exec
 - Debug logging and diagnostics report generation.
 - Recovery state for restoring gamma/hardware changes after unexpected exits.
 
+## Screenshots
+
+Settings — General (dark):
+
+![Settings General dark](docs/screenshots/01-settings-general-dark.png)
+
+Settings — General (light):
+
+![Settings General light](docs/screenshots/02-settings-general-light.png)
+
+Settings — Displays:
+
+![Settings Displays](docs/screenshots/03-settings-displays-dark.png)
+
+Settings — About:
+
+![Settings About](docs/screenshots/04-settings-about-dark.png)
+
+Quick panel (dark):
+
+![Quick panel dark](docs/screenshots/05-quickpanel-dark.png)
+
+Quick panel (light):
+
+![Quick panel light](docs/screenshots/06-quickpanel-light.png)
+
 ## Requirements
 
 - **OS:** Windows 11
