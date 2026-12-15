@@ -16,19 +16,21 @@ internal static class TrayIconFactory
 		graphics.SmoothingMode = SmoothingMode.AntiAlias;
 		graphics.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
 		graphics.Clear(Color.Transparent);
+		Color light = Color.FromArgb(235, 235, 235);
+		Color mid = Color.FromArgb(170, 170, 170);
 		switch (state)
 		{
 		case TrayVisualState.Active:
-			DrawSun(graphics, Color.FromArgb(255, 209, 102));
+			DrawSun(graphics, light);
 			break;
 		case TrayVisualState.Dimmed:
-			DrawMoon(graphics, Color.FromArgb(160, 200, 255));
+			DrawMoon(graphics, light);
 			break;
 		case TrayVisualState.Paused:
-			DrawTextGlyph(graphics, "Z", Color.FromArgb(140, 150, 165));
+			DrawTextGlyph(graphics, "Z", mid);
 			break;
 		case TrayVisualState.Hdr:
-			DrawTextGlyph(graphics, "H", Color.FromArgb(196, 160, 255));
+			DrawTextGlyph(graphics, "H", mid);
 			break;
 		case TrayVisualState.Error:
 			DrawError(graphics);
