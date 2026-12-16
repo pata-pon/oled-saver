@@ -89,6 +89,14 @@ class GammaBackend:
                 "Gamma mode needs gammastep (sudo pacman -S gammastep).")
         # Map extra-dim 0-100% to 6500K (off) .. 2500K (deep dim).
         temp = int(6500 - (max(0, min(100, percent)) / 100.0) * 4000)
+        if getattr(self.runner, "dry_run", False):
+            # gammastep is launched directly (long-running), bypassing the
+            # runner -- without this guard --dry-run gamma would really run.
+            if percent > 0:
+                print("[dry-run]", self.exe, "-O", str(temp))
+            else:
+                print("[dry-run] gammastep stop")
+            return
         if self.proc is not None:
             try:
                 self.proc.terminate()

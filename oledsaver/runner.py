@@ -3,6 +3,8 @@ import subprocess
 
 
 class SubprocessRunner:
+    dry_run = False
+
     def run(self, argv, timeout=30):
         proc = subprocess.run(argv, capture_output=True, text=True, timeout=timeout)
         return proc.returncode, proc.stdout, proc.stderr
@@ -10,6 +12,8 @@ class SubprocessRunner:
 
 class DryRunRunner:
     """Prints commands instead of executing (read-back calls return empty)."""
+
+    dry_run = True
 
     def __init__(self, inner=None):
         self.inner = inner or SubprocessRunner()
@@ -36,6 +40,8 @@ class DryRunRunner:
 
 class FakeRunner:
     """Records every command; serves canned responses keyed by argv prefix."""
+
+    dry_run = False
 
     def __init__(self, responses=None):
         self.commands = []

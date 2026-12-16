@@ -198,6 +198,18 @@ class TestDryRunRunner(unittest.TestCase):
         self.assertEqual(backends.BacklightBackend(dry, "amdgpu_bl1").get_percent(), 46)
         self.assertEqual(len(inner.commands), 2)  # get + max
 
+    def test_gamma_never_launches_in_dry_run(self):
+        # GammaBackend launches gammastep via Popen outside the runner;
+        # dry-run must print instead of starting it for real.
+        dry = DryRunRunner(FakeRunner())
+        gamma = backends.GammaBackend(dry)
+        gamma.exe = "/usr/bin/gammastep"  # pretend it is installed
+        with mock.patch("subprocess.Popen") as popen:
+            gamma.set_percent(50)
+            gamma.set_percent(0)
+        popen.assert_not_called()
+        self.assertIsNone(gamma.proc)
+
 
 class TestConfigRoundtrip(unittest.TestCase):
     def test_roundtrip(self):
