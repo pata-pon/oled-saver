@@ -30,3 +30,5 @@ crash-*.log
 # Local QA and audit artifacts
 release-audit/
 tray-qa/
+.venv/
+__pycache__/

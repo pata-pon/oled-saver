@@ -1,0 +1,2 @@
+# Linux (Python/PySide6) edition dependencies
+PySide6-Essentials>=6.5

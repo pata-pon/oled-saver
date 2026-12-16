@@ -91,6 +91,39 @@ Quick panel (light):
 - **Architecture:** x64
 - **Runtime:** .NET 10 Desktop runtime is not required for the self-contained publish; building from source requires the .NET 10 SDK.
 
+## Linux (Python edition)
+
+WPF doesn't run on Linux, so the `linux` branch carries a Python port of the
+dimming core (the C# app remains the Windows build):
+
+```bash
+sudo pacman -S brightnessctl ddcutil tesseract   # hardware dimming tools
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python -m oledsaver status            # enumerate + report
+.venv/bin/python -m oledsaver --dry-run set eDP-1 30
+.venv/bin/python -m oledsaver set eDP-1 30      # apply manual extra dim
+.venv/bin/python -m oledsaver run               # daemon: schedule + idle engine
+.venv/bin/python -m oledsaver gui               # quick panel
+.venv/bin/python -m oledsaver reset             # restore original brightness
+```
+
+Mode mapping: **Hardware** → `brightnessctl` (backlight) or `ddcutil` VCP
+0x10 (external monitors); **Gamma** → `gammastep` when installed (warns
+otherwise); **Overlay** → translucent fullscreen windows (GUI); **Auto**
+picks hardware when available else overlay. Displays are enumerated via
+`hyprctl monitors`; idle via logind IdleHint; foreground/fullscreen via
+`hyprctl activewindow` (process profiles + fullscreen pause). Original
+brightness values are saved to a recovery file before the first change and
+restored on `reset`, clean exit, or next start after a crash — same contract
+as the Windows build. Settings live in
+`~/.config/oled-saver/settings.json`. Verified on Omarchy/Arch (Hyprland,
+single eDP panel): 15 engine tests pass, CLI reads real hardware state
+(dry-run verified end-to-end), GUI launches offscreen.
+
+Not ported yet: tray quick panel, hotkeys/OSD, panel-care patterns, the
+other three screensaver patterns (glyph rain ships), HDR suspension.
+
 ## Build, run, test, publish
 
 ```powershell
