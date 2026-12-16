@@ -8,7 +8,7 @@ from unittest import mock
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from oledsaver import backends, config, displays as disp_mod, engine, schedule
-from oledsaver.runner import FakeRunner
+from oledsaver.runner import DryRunRunner, FakeRunner
 
 HYPRCTL_JSON = """[{
   "id": 0, "name": "eDP-1", "description": "BOE 0x07B8",
@@ -182,6 +182,21 @@ class TestEngine(unittest.TestCase):
         self.assertEqual(r0.mode, "off")
         self.assertNotIn("80%", " ".join(" ".join(c) for c in self.runner.commands
                                          if "amdgpu_bl1" in " ".join(c)))
+
+
+class TestDryRunRunner(unittest.TestCase):
+    def test_writes_never_reach_inner_runner(self):
+        inner = FakeRunner({
+            "brightnessctl -d amdgpu_bl1 get": (0, "30000\n", ""),
+            "brightnessctl -d amdgpu_bl1 max": (0, "65535\n", ""),
+        })
+        dry = DryRunRunner(inner)
+        backends.BacklightBackend(dry, "amdgpu_bl1").set_percent(70)
+        backends.DdcBackend(dry, 9).set_percent(50)
+        self.assertEqual(inner.commands, [])  # nothing executed
+        # Reads still pass through.
+        self.assertEqual(backends.BacklightBackend(dry, "amdgpu_bl1").get_percent(), 46)
+        self.assertEqual(len(inner.commands), 2)  # get + max
 
 
 class TestConfigRoundtrip(unittest.TestCase):

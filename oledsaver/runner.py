@@ -15,14 +15,23 @@ class DryRunRunner:
         self.inner = inner or SubprocessRunner()
         self.commands = []
 
+    @staticmethod
+    def _is_write(argv):
+        # brightnessctl writes use a bare "set" argument (not "--set");
+        # ddcutil writes use "setvcp". Everything else here is a read.
+        if not argv:
+            return False
+        if "setvcp" in argv:
+            return True
+        return argv[0] == "brightnessctl" and "set" in argv
+
     def run(self, argv, timeout=30):
         self.commands.append(list(argv))
-        print("[dry-run]", " ".join(argv))
-        # Reads (detect/list) still go to the real runner so output is sane.
-        if argv and argv[0] in ("hyprctl", "brightnessctl", "ddcutil", "loginctl"):
-            if "--set" not in " ".join(argv) and "setvcp" not in argv:
-                return self.inner.run(argv, timeout=timeout)
-        return 0, "", ""
+        if self._is_write(argv):
+            print("[dry-run]", " ".join(argv))
+            return 0, "", ""
+        # Reads (detect/list/get) still go to the real runner so output is sane.
+        return self.inner.run(argv, timeout=timeout)
 
 
 class FakeRunner:
